@@ -36,9 +36,9 @@ class CacheService
      * Flush all cache for the current tenant.
      * Note: This only works effectively with tagged caches (Redis/Memcached).
      */
-    public function flushTenant(): void
+    public function flushTenant(?int $tenantId = null): void
     {
-        $tenantId = auth()->user()->tenant_id ?? 0;
+        $tenantId ??= auth()->user()->tenant_id ?? 0;
 
         // Forget known cached keys
         $keys = [
