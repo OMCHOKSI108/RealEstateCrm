@@ -4,8 +4,21 @@ FROM php:8.2-fpm
 ARG user=www-data
 ARG uid=1000
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
+# Use HTTPS and bounded retries for transient repository/network failures.
+# Fail on incomplete indexes instead of continuing with misleading missing-package errors.
+RUN set -eux; \
+    for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do \
+        if [ -f "$source" ]; then \
+            sed -i 's|http://deb.debian.org|https://deb.debian.org|g' "$source"; \
+        fi; \
+    done; \
+    printf '%s\n' \
+        'Acquire::Retries "3";' \
+        'Acquire::http::Timeout "30";' \
+        'Acquire::https::Timeout "30";' \
+        > /etc/apt/apt.conf.d/80network-retries; \
+    apt-get update -o APT::Update::Error-Mode=any \
+    && apt-get install -y \
     git \
     curl \
     libpng-dev \
