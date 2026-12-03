@@ -91,12 +91,19 @@
     .cal-event-teal .cal-event-dot { background: #3bc9db; }
     .cal-event-line-through { text-decoration: line-through; opacity: 0.7; }
     #cal-table td { padding: 4px 6px; }
-    #cal-table .cal-day-num { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
-    #cal-table .cal-day-today { color: #206bc4; }
-    #cal-table .cal-day-muted { color: #a0a5aa; }
-    .cal-more { font-size: 11px; color: #666; cursor: pointer; padding-left: 6px; }
-    .cal-more:hover { color: #206bc4; }
+    #cal-table .cal-day-num { font-size: 13px; font-weight: 600; margin-bottom: 2px; color: var(--tblr-heading-color); }
+    #cal-table .cal-day-today { color: var(--tblr-primary, #206bc4); }
+    #cal-table .cal-day-muted { color: var(--tblr-secondary-color, #a0a5aa); opacity: 0.6; }
+    .cal-more { font-size: 11px; color: var(--tblr-secondary-color, #666); cursor: pointer; padding-left: 6px; }
+    .cal-more:hover { color: var(--tblr-link-color, #206bc4); }
     .cal-day-focused { outline: 2px solid var(--tblr-primary, #206bc4); outline-offset: -2px; }
+    [data-bs-theme="dark"] .cal-event-blue { background: rgb(32 107 196 / 22%); color: #a9cdf8; }
+    [data-bs-theme="dark"] .cal-event-green { background: rgb(47 179 68 / 20%); color: #8ee09c; }
+    [data-bs-theme="dark"] .cal-event-red { background: rgb(214 57 57 / 22%); color: #f6a1a1; }
+    [data-bs-theme="dark"] .cal-event-purple { background: rgb(174 62 201 / 22%); color: #dfa8ef; }
+    [data-bs-theme="dark"] .cal-event-cyan { background: rgb(12 166 120 / 22%); color: #7ee3c5; }
+    [data-bs-theme="dark"] .cal-event-orange { background: rgb(247 103 7 / 22%); color: #f8b482; }
+    [data-bs-theme="dark"] .cal-event-teal { background: rgb(59 201 219 / 20%); color: #8de6f0; }
 </style>
 @endpush
 

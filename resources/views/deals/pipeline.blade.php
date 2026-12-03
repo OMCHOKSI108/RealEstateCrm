@@ -20,15 +20,15 @@
 
     /* ── Stage rows (accordion) ───────────────────────── */
     .stage-row {
-        border: 1px solid #e6e7e9;
-        border-radius: 8px;
-        margin-bottom: 8px;
-        background: #fff;
-        transition: background 0.15s, box-shadow 0.15s;
+        border: 1px solid var(--border-subtle, #e6e7e9);
+        border-radius: 1rem;
+        margin-bottom: 10px;
+        background: var(--bg-card, #fff);
+        transition: background var(--crm-transition, 0.15s), border-color var(--crm-transition, 0.15s), box-shadow 0.15s;
     }
     .stage-row.drag-over {
-        background: #e8f0fe;
-        box-shadow: inset 0 0 0 2px #206bc4;
+        background: var(--bg-elevated, #e8f0fe);
+        box-shadow: inset 0 0 0 2px var(--tblr-primary, #206bc4);
     }
     .stage-header {
         display: flex;
@@ -39,12 +39,12 @@
         gap: 12px;
     }
     .stage-header:hover {
-        background: #f8f9fa;
-        border-radius: 8px;
+        background: var(--bg-elevated, #f8f9fa);
+        border-radius: 1rem;
     }
     .stage-chevron {
         transition: transform 0.2s;
-        color: #adb5bd;
+        color: var(--tblr-secondary-color, #adb5bd);
         flex-shrink: 0;
     }
     .stage-row.expanded .stage-chevron {
@@ -53,6 +53,7 @@
     .stage-name {
         font-weight: 600;
         font-size: 0.925rem;
+        color: var(--tblr-heading-color);
         flex-shrink: 0;
     }
     .stage-stats {
@@ -61,7 +62,7 @@
         align-items: center;
         margin-left: auto;
         font-size: 0.8rem;
-        color: #667085;
+        color: var(--tblr-secondary-color, #667085);
         flex-shrink: 0;
     }
     .stage-stats .badge {
@@ -85,22 +86,23 @@
         grid-column: 1 / -1;
         text-align: center;
         padding: 20px;
-        color: #adb5bd;
+        color: var(--tblr-secondary-color, #adb5bd);
         font-size: 0.85rem;
     }
 
     /* ── Deal cards ────────────────────────────────────── */
     .deal-card {
-        background: #f8f9fa;
-        border: 1px solid #e6e7e9;
-        border-radius: 6px;
+        background: var(--bg-elevated, #f8f9fa);
+        border: 1px solid var(--border-subtle, #e6e7e9);
+        border-radius: 0.75rem;
         padding: 12px;
         position: relative;
-        transition: box-shadow 0.2s, opacity 0.2s;
+        transition: box-shadow 0.2s, border-color var(--crm-transition, 0.15s), background var(--crm-transition, 0.15s), opacity 0.2s;
     }
     .deal-card:hover {
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        background: #fff;
+        box-shadow: var(--crm-shadow-capsule, 0 2px 8px rgba(0,0,0,0.08));
+        border-color: var(--border-hover, #c9cbbf);
+        background: var(--bg-card, #fff);
     }
     .deal-card.dragging {
         opacity: 0.4;
@@ -108,14 +110,14 @@
     }
     .deal-card-drag {
         cursor: grab;
-        color: #adb5bd;
+        color: var(--tblr-secondary-color, #adb5bd);
         position: absolute;
         top: 10px;
         right: 8px;
         padding: 2px;
         line-height: 1;
     }
-    .deal-card-drag:hover { color: #667085; }
+    .deal-card-drag:hover { color: var(--tblr-heading-color, #667085); }
     .deal-card-drag:active { cursor: grabbing; }
     .deal-card .move-dropdown { position: absolute; bottom: 4px; right: 4px; }
     .deal-card .move-dropdown .btn { padding: 2px 4px; line-height: 1; }
@@ -125,12 +127,13 @@
     .deal-card-title {
         font-weight: 600;
         font-size: 0.875rem;
+        color: var(--tblr-heading-color);
         margin-bottom: 4px;
         padding-right: 20px;
     }
     .deal-card-meta {
         font-size: 0.75rem;
-        color: #667085;
+        color: var(--tblr-secondary-color, #667085);
         line-height: 1.5;
     }
 
@@ -141,8 +144,10 @@
         right: -450px;
         width: 450px;
         height: 100%;
-        background: #fff;
-        box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+        background: var(--bg-card, #fff);
+        color: var(--tblr-body-color);
+        border-left: 1px solid var(--border-subtle);
+        box-shadow: var(--crm-shadow-dropdown, -4px 0 20px rgba(0,0,0,0.15));
         z-index: 1050;
         transition: right 0.3s;
         overflow-y: auto;
