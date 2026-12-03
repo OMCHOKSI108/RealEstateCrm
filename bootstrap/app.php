@@ -42,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToGroup('web', \App\Http\Middleware\CheckInstalled::class);
 
         $middleware->alias([
+            'workspace.setup' => \App\Http\Middleware\RequireWorkspaceSetup::class,
             'tenant' => \App\Http\Middleware\TenantMiddleware::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'mode' => \App\Http\Middleware\RequireBusinessMode::class,

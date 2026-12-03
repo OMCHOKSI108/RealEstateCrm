@@ -63,7 +63,7 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             // Redirect to onboarding if not completed (fresh install admin)
-            if ($user->isAdmin() && !$user->onboarding_completed) {
+            if ($user->needsWorkspaceSetup()) {
                 return redirect()->route('onboarding.index');
             }
 

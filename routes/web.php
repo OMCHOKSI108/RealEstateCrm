@@ -118,7 +118,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // Authenticated routes
-Route::middleware(['auth', 'tenant', 'require2fa'])->group(function () {
+Route::middleware(['auth', 'tenant', 'require2fa', 'workspace.setup'])->group(function () {
     // ── Open to ALL authenticated roles ──────────────────────────────
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -139,9 +139,12 @@ Route::middleware(['auth', 'tenant', 'require2fa'])->group(function () {
     Route::post('/theme/toggle', [ThemeController::class, 'toggle'])->name('theme.toggle');
 
     // ── Onboarding Wizard (all roles) ────────────────────────
-    Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');
+    Route::get('/onboarding', [OnboardingController::class, 'index'])->middleware('role:admin')->name('onboarding.index');
+    Route::put('/onboarding/company', [OnboardingController::class, 'saveCompany'])->middleware('role:admin')->name('onboarding.company');
+    Route::post('/onboarding/team', [SettingsController::class, 'inviteAgent'])->middleware('role:admin')->name('onboarding.invite');
+    Route::post('/onboarding/remove-demo', [OnboardingController::class, 'removeDemoData'])->middleware(['role:admin', 'throttle:5,1'])->name('onboarding.removeDemo');
     Route::post('/onboarding/complete', [OnboardingController::class, 'complete'])->name('onboarding.complete');
-    Route::get('/onboarding/skip', [OnboardingController::class, 'skip'])->name('onboarding.skip');
+    Route::post('/onboarding/skip', [OnboardingController::class, 'skip'])->name('onboarding.skip');
 
     // ── Calendar (all roles except field scouts) ────────────────────────
     Route::middleware('role:admin,agent,acquisition_agent,disposition_agent,listing_agent,buyers_agent')->group(function () {

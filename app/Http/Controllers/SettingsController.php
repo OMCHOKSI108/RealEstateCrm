@@ -52,7 +52,7 @@ class SettingsController extends Controller
         $modeRoles = \App\Services\BusinessModeService::isRealEstate($tenant)
             ? \App\Services\BusinessModeService::REALESTATE_ROLES
             : \App\Services\BusinessModeService::WHOLESALE_ROLES;
-        $roles = $roles->filter(fn($role) => in_array($role->name, $modeRoles));
+        $roles = $roles->filter(fn($role) => ! $role->is_system || in_array($role->name, $modeRoles));
         $leadSourceCosts = LeadSourceCost::where('tenant_id', $tenant->id)->pluck('monthly_budget', 'lead_source');
         $webhooks = \App\Models\Webhook::where('tenant_id', $tenant->id)->latest()->get();
         $updateManager = app(UpdateManagerService::class);
@@ -375,7 +375,10 @@ class SettingsController extends Controller
             $agent->notify(new TeamMemberInvited($tenant, $roleName));
         }
 
-        return redirect()->route('settings.index', ['tab' => 'team'])->with('success', 'Team member added successfully.');
+        return redirect()->route(
+            $request->routeIs('onboarding.invite') ? 'onboarding.index' : 'settings.index',
+            $request->routeIs('onboarding.invite') ? ['step' => 2] : ['tab' => 'team']
+        )->with('success', 'Team member added successfully.');
     }
 
     public function toggleAgent(User $user)
