@@ -6,6 +6,27 @@
 @endsection
 
 @section('content')
+<div class="editorial-dashboard-note">
+    <p>{{ __('A considered view of your business. Follow your relationships, properties, and the opportunities taking shape.') }}</p>
+    <span class="editorial-kicker">{{ now()->timezone(auth()->user()->tenant->timezone ?? 'UTC')->format('d F Y') }}</span>
+</div>
+@if($totalLeads === 0 && $activeDeals === 0)
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="card-title mb-2">{{ __('Your workspace starts here') }}</h2>
+        <p class="text-secondary">{{ __('Your leads and deals will appear here as you add them.') }}</p>
+        <div class="d-flex flex-wrap gap-2">
+            @if(auth()->user()->canManageLeads())
+                <a href="{{ route('leads.create') }}" class="btn btn-primary">{{ __('Add your first lead') }}</a>
+            @endif
+            @if(auth()->user()->isAdmin())
+                <a href="{{ route('settings.index', ['tab' => 'team']) }}" class="btn">{{ __('Manage users') }}</a>
+                <a href="{{ route('settings.index', ['tab' => 'general']) }}" class="btn">{{ __('Company settings') }}</a>
+            @endif
+        </div>
+    </div>
+</div>
+@endif
 <div class="d-flex justify-content-end mb-3">
     <div class="dropdown">
         <button class="btn btn-ghost-secondary btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="{{ __('Customize Dashboard') }}">
@@ -253,6 +274,10 @@ function loadWidget(widget, el, renderFn) {
         .catch(() => { el.innerHTML = '<div class="text-center text-danger py-4">{{ __('Failed to load.') }}</div>'; });
 }
 
+const isDarkMode = document.body.getAttribute('data-bs-theme') === 'dark';
+const chartAxisColor = isDarkMode ? '#9CA196' : '#667382';
+const chartGridColor = isDarkMode ? '#32372E' : '#e6e8eb';
+
 // Monthly chart
 loadWidget('monthly', document.getElementById('chart-monthly'), function(data, el) {
     el.innerHTML = '';
@@ -276,25 +301,26 @@ loadWidget('monthly', document.getElementById('chart-monthly'), function(data, e
             categories: data.months,
             axisBorder: { show: false },
             axisTicks: { show: false },
-            labels: { style: { colors: '#667382', fontSize: '12px' } }
+            labels: { style: { colors: chartAxisColor, fontSize: '12px' } }
         },
         yaxis: {
-            labels: { style: { colors: '#667382', fontSize: '12px' } }
+            labels: { style: { colors: chartAxisColor, fontSize: '12px' } }
         },
         grid: {
             strokeDashArray: 4,
-            borderColor: '#e6e8eb',
+            borderColor: chartGridColor,
             padding: { top: -10, right: 0, bottom: -10, left: 0 }
         },
         legend: {
             position: 'top',
             horizontalAlign: 'right',
             fontSize: '12px',
+            labels: { colors: chartAxisColor },
             markers: { radius: 12 },
         },
         dataLabels: { enabled: false },
         tooltip: {
-            theme: 'light',
+            theme: isDarkMode ? 'dark' : 'light',
             y: { formatter: val => val }
         },
     }).render();
@@ -319,6 +345,7 @@ loadWidget('sources', document.getElementById('chart-sources'), function(data, e
         legend: {
             position: 'bottom',
             fontSize: '12px',
+            labels: { colors: chartAxisColor },
             markers: { radius: 12 },
         },
         plotOptions: {
@@ -327,11 +354,14 @@ loadWidget('sources', document.getElementById('chart-sources'), function(data, e
                     size: '60%',
                     labels: {
                         show: true,
+                        value: {
+                            color: isDarkMode ? '#faf9f5' : '#292c28',
+                        },
                         total: {
                             show: true,
                             label: '{{ __('Total') }}',
                             fontSize: '12px',
-                            color: '#667382',
+                            color: chartAxisColor,
                         }
                     }
                 }
