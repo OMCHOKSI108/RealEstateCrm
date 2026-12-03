@@ -20,7 +20,7 @@ class PropertyController extends Controller
     {
         $this->authorize('viewAny', Property::class);
 
-        $query = Property::with('lead');
+        $query = Property::with(['lead.photos' => fn ($query) => $query->orderBy('id')]);
 
         if (auth()->user()->isAgent()) {
             $query->whereHas('lead', function ($q) {
@@ -135,7 +135,7 @@ class PropertyController extends Controller
     public function show(Property $property)
     {
         $this->authorize('view', $property);
-        $property->load('lead');
+        $property->load(['lead.photos' => fn ($query) => $query->orderBy('id')]);
 
         return view('properties.show', compact('property'));
     }
