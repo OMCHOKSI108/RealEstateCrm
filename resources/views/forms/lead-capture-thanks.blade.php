@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ __('Thank You') }} - {{ $tenant->name }}</title>
+    @include('layouts._fonts')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css">
+    <link rel="stylesheet" href="{{ asset('css/crm-theme.css') }}?v={{ filemtime(public_path('css/crm-theme.css')) }}">
     <style>
-        body { background: #f8f9fa; }
         .thanks-wrapper { max-width: 520px; margin: 80px auto; text-align: center; }
     </style>
 </head>

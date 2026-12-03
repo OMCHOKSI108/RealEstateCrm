@@ -4,12 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ __('Contact Us') }} - {{ $tenant->name }}</title>
+    @include('layouts._fonts')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css">
+    <link rel="stylesheet" href="{{ asset('css/crm-theme.css') }}?v={{ filemtime(public_path('css/crm-theme.css')) }}">
     <style>
-        body { background: #f8f9fa; }
         .form-wrapper { max-width: 520px; margin: 40px auto; }
         .brand-header { text-align: center; margin-bottom: 24px; }
-        .brand-header h2 { font-size: 1.25rem; color: #333; }
+        .brand-header h2 { font-family: var(--crm-font-display); font-size: 1.5rem; font-weight: 300; letter-spacing: 0.04em; }
     </style>
 </head>
 <body>
