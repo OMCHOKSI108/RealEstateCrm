@@ -22,3 +22,15 @@ Thumbs.db
 npm-debug.log
 yarn-error.log
 docker-compose.override.yml
+
+storage/*
+!storage/.gitignore
+vendor
+node_modules
+.git
+
+storage/*
+!storage/.gitignore
+vendor
+node_modules
+.git
