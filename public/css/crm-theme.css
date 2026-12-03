@@ -1,0 +1,98 @@
+:root,
+[data-bs-theme] {
+    --tblr-font-sans-serif: Inter, system-ui, sans-serif;
+    --tblr-primary: #1e3a5f;
+    --tblr-primary-rgb: 30, 58, 95;
+    --tblr-link-color: var(--tblr-primary);
+    --tblr-link-hover-color: #0f2540;
+    --crm-button-text: #fff;
+    --crm-gold: #c9a227;
+}
+
+:root,
+[data-bs-theme="light"] {
+    --tblr-body-bg: #f8fafc;
+    --tblr-bg-surface: #fff;
+    --tblr-border-color: #e2e8f0;
+    --tblr-heading-color: #0f172a;
+    --tblr-body-color: #334155;
+    --tblr-muted: #64748b;
+    --tblr-secondary-color: #64748b;
+    --tblr-secondary-rgb: 100, 116, 139;
+}
+
+body[data-bs-theme="dark"] {
+    --tblr-body-bg: #0b1220;
+    --tblr-body-color: #e2e8f0;
+    --tblr-heading-color: #f8fafc;
+    --tblr-link-color: #b8cde5;
+    --tblr-link-hover-color: #e2e8f0;
+}
+
+body {
+    font-family: var(--tblr-font-sans-serif);
+    font-size: 0.875rem;
+}
+
+table, .stage-stats {
+    font-variant-numeric: tabular-nums;
+}
+
+.navbar.navbar-vertical {
+    --tblr-navbar-bg: #0f2540;
+    background-color: #0f2540;
+}
+
+.navbar-vertical .nav-item.active > .nav-link,
+.navbar-vertical .dropdown-item.active {
+    background-color: var(--tblr-primary);
+    color: #fff;
+    box-shadow: inset 3px 0 var(--crm-gold);
+}
+
+.btn-primary, .btn-outline-primary {
+    --tblr-btn-hover-color: var(--crm-button-text);
+    --tblr-btn-active-color: var(--crm-button-text);
+    --tblr-btn-hover-bg: var(--tblr-primary);
+    --tblr-btn-active-bg: var(--tblr-primary);
+    --tblr-btn-hover-border-color: var(--tblr-primary);
+    --tblr-btn-active-border-color: var(--tblr-primary);
+}
+
+.btn-primary {
+    --tblr-btn-color: var(--crm-button-text);
+    --tblr-btn-bg: var(--tblr-primary);
+    --tblr-btn-border-color: var(--tblr-primary);
+    --tblr-btn-disabled-color: var(--crm-button-text);
+}
+
+.btn-outline-primary {
+    --tblr-btn-color: var(--tblr-link-color);
+    --tblr-btn-border-color: var(--tblr-link-color);
+}
+
+.btn-primary:hover, .btn-outline-primary:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.crm-hot-lead {
+    background-color: var(--crm-gold);
+    color: #0f172a;
+}
+
+[data-pipeline-status] { --pipeline-color: #64748b; }
+[data-pipeline-status]:is([data-pipeline-status="new"], [data-pipeline-status="lead"], [data-pipeline-status="inquiry"], [data-pipeline-status="prospecting"]) { --pipeline-color: #3b82f6; }
+[data-pipeline-status]:is([data-pipeline-status="contacted"], [data-pipeline-status="contacting"], [data-pipeline-status="engaging"], [data-pipeline-status="active_client"], [data-pipeline-status="nurture"], [data-pipeline-status="listing_agreement"], [data-pipeline-status="active_listing"]) { --pipeline-color: #f59e0b; }
+[data-pipeline-status]:is([data-pipeline-status="showing"], [data-pipeline-status="site_visit"], [data-pipeline-status="consultation"], [data-pipeline-status="negotiating"], [data-pipeline-status="offer_presented"], [data-pipeline-status="offer_received"], [data-pipeline-status="under_contract"], [data-pipeline-status="dispositions"], [data-pipeline-status="assigned"], [data-pipeline-status="inspection"], [data-pipeline-status="appraisal"], [data-pipeline-status="closing"]) { --pipeline-color: #8b5cf6; }
+[data-pipeline-status]:is([data-pipeline-status="won"], [data-pipeline-status="closed"], [data-pipeline-status="closed_won"]) { --pipeline-color: #16a34a; }
+[data-pipeline-status]:is([data-pipeline-status="lost"], [data-pipeline-status="closed_lost"], [data-pipeline-status="dead"], [data-pipeline-status="overdue"]) { --pipeline-color: #dc2626; }
+
+.crm-pipeline-badge, .crm-pipeline-label {
+    border-inline-start: 4px solid var(--pipeline-color, #64748b);
+    padding-inline-start: 0.45rem;
+}
+
+.crm-pipeline-badge {
+    background-color: var(--tblr-bg-surface);
+    color: var(--tblr-body-color);
+}
