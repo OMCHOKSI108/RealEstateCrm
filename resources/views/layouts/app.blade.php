@@ -43,7 +43,9 @@
     <link rel="stylesheet" href="{{ asset('css/mobile.css') }}">
     @include('layouts._pwa')
     @stack('styles')
-    <link rel="stylesheet" href="{{ asset('build/assets/app.css') }}">
+    @if(file_exists(public_path('build/manifest.json')))
+        @vite('resources/css/app.css')
+    @endif
     <script>
     // Render AI markdown to HTML — shared across all AI output areas
     window.renderAiMarkdown = function(text) {

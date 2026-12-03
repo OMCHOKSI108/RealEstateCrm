@@ -18,11 +18,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css">
     @stack('styles')
-    <link rel="stylesheet" href="{{ asset('build/assets/app.css') }}">
+    @if(file_exists(public_path('build/manifest.json')))
+        @vite('resources/css/app.css')
+    @endif
     <link rel="stylesheet" href="{{ asset('css/crm-theme.css') }}">
     @include('layouts._company-theme', ['themeColor' => $brandingTenant?->theme_color])
 </head>
-<body class="d-flex flex-column">
+<body class="crm-auth d-flex flex-column">
     <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js" defer></script>
     <main class="page page-center">
         <div class="container container-tight py-4">

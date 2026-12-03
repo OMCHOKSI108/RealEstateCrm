@@ -268,7 +268,7 @@ loadWidget('monthly', document.getElementById('chart-monthly'), function(data, e
             { name: '{{ __('New Leads') }}', data: data.leadsPerMonth },
             { name: '{{ __('Closed') }} {{ $modeTerms['deal_label'] ?? __('Deals') }}s', data: data.dealsPerMonth },
         ],
-        colors: ['#206bc4', '#2fb344'],
+        colors: ['#4e88cf', '#efbb93'],
         plotOptions: {
             bar: { columnWidth: '50%', borderRadius: 4 }
         },
@@ -315,7 +315,7 @@ loadWidget('sources', document.getElementById('chart-sources'), function(data, e
         },
         series: sourceData,
         labels: sourceLabels,
-        colors: ['#206bc4', '#2fb344', '#f76707', '#d63939', '#ae3ec9', '#667382'],
+        colors: ['#4e88cf', '#efbb93', '#7e91bc', '#67a89b', '#b7a0cd', '#94a3b8'],
         legend: {
             position: 'bottom',
             fontSize: '12px',
