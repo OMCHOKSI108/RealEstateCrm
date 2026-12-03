@@ -13,21 +13,31 @@
     @if($brandLogo)
         <link rel="icon" type="image/png" href="{{ asset('storage/' . $brandLogo) }}">
     @endif
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    @include('layouts._fonts')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css">
     @stack('styles')
     @if(file_exists(public_path('build/manifest.json')))
         @vite('resources/css/app.css')
     @endif
-    <link rel="stylesheet" href="{{ asset('css/crm-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/crm-theme.css') }}?v={{ filemtime(public_path('css/crm-theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/editorial.css') }}?v={{ filemtime(public_path('css/editorial.css')) }}">
     @include('layouts._company-theme', ['themeColor' => $brandingTenant?->theme_color])
 </head>
-<body class="crm-auth d-flex flex-column">
+@php $showEditorialStory = request()->routeIs('login', 'register', 'password.*'); @endphp
+<body class="crm-auth {{ $showEditorialStory ? 'crm-auth-editorial' : 'd-flex flex-column' }}">
     <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js" defer></script>
+    @if($showEditorialStory)
+        <aside class="crm-auth-story" aria-label="{{ __('A sense of place') }}">
+            @include('layouts._editorial-photograph')
+            <div class="crm-auth-story-copy">
+                <span class="editorial-kicker mb-3">{{ __('Real estate, thoughtfully managed') }}</span>
+                <h2>{{ __('A sense of place.') }}<br><em>{{ __('Room to grow.') }}</em></h2>
+                <small>{{ __('Architecture & landscape') }} · <a href="https://unsplash.com/photos/sHaEWugVo9s" target="_blank" rel="noopener noreferrer">{{ __('Photography by Alex Geerts / Unsplash') }}</a></small>
+            </div>
+        </aside>
+    @endif
     <main class="page page-center">
-        <div class="container container-tight py-4">
+        <div class="container @yield('auth-container-class', 'container-tight') py-4">
             @if($brandName || $brandLogo)
             <div class="text-center mb-4">
                 <a href="{{ url('/') }}">
