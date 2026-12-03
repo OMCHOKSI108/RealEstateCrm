@@ -5,7 +5,9 @@
 @section('content')
 <div class="card card-md">
     <div class="card-body">
-        <h2 class="h2 text-center mb-4">{{ __('Login to your account') }}</h2>
+        <span class="editorial-kicker mb-3">{{ __('Your workspace') }}</span>
+        <h1 class="h2 mb-3">{{ __('Welcome back.') }}</h1>
+        <p class="text-secondary mb-4">{{ __('Sign in to continue building what comes next.') }}</p>
         <form action="{{ route('login') }}" method="POST" autocomplete="off">
             @csrf
             <div class="mb-3">

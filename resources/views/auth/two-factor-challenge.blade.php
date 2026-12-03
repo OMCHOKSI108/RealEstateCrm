@@ -4,9 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ __('Two-Factor Authentication') }}</title>
+    @include('layouts._fonts')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css">
+    <link rel="stylesheet" href="{{ asset('css/crm-theme.css') }}?v={{ filemtime(public_path('css/crm-theme.css')) }}">
 </head>
-<body class="d-flex flex-column bg-light">
+<body class="crm-auth d-flex flex-column">
     <div class="page page-center">
         <div class="container container-tight py-4">
             <div class="card card-md">

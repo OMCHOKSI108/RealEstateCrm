@@ -5,7 +5,8 @@
 @section('content')
 <div class="card card-md">
     <div class="card-body">
-        <h2 class="h2 text-center mb-4">{{ __('Create new account') }}</h2>
+        <span class="editorial-kicker mb-3">{{ __('A new beginning') }}</span>
+        <h1 class="h2 mb-4">{{ __('Create new account') }}</h1>
         <form action="{{ route('register') }}" method="POST" autocomplete="off">
             @csrf
             <div class="mb-3">
