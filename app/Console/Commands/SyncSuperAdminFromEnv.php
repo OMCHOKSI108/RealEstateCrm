@@ -43,6 +43,13 @@ class SyncSuperAdminFromEnv extends Command
             return self::FAILURE;
         }
 
+        $configuredName = config('super_admin.name');
+        if (filled($configuredName)) {
+            $user->name = $configuredName;
+        } elseif (in_array($user->name, ['Marcus Johnson', 'Amanda Brooks'], true)) {
+            $user->name = 'Super Admin';
+        }
+
         $user->email = $username;
         $user->password = $password;
         $user->save();
