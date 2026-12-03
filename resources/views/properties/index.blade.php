@@ -4,15 +4,27 @@
 @section('page-title', __('Properties'))
 
 @section('content')
+<div class="editorial-intro">
+    <div>
+        <span class="editorial-kicker">{{ __('The property collection') }} · {{ number_format($properties->total()) }}</span>
+        <h2>{{ __('Places with') }} <em>{{ __('possibility.') }}</em></h2>
+    </div>
+    <p>{{ __('Explore your portfolio. Every address, every detail, all in one considered view.') }}</p>
+</div>
 <div class="card">
     <div class="card-header">
         <h3 class="card-title">{{ __('All Properties') }}</h3>
     </div>
     <div class="card-body border-bottom py-3">
-        <form method="GET" action="{{ route('properties.index') }}" class="row g-2">
+        <form method="GET" action="{{ route('properties.index') }}" class="crm-filter-capsule row g-2 align-items-center">
             <div class="col-md-3">
                 <label for="property-search" class="visually-hidden">{{ __('Search address, city, zip') }}</label>
-                <input type="text" id="property-search" name="search" class="form-control" placeholder="{{ __('Search address, city, zip...') }}" value="{{ request('search') }}">
+                <div class="input-icon">
+                    <span class="input-icon-addon">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7"/><line x1="21" y1="21" x2="15" y2="15"/></svg>
+                    </span>
+                    <input type="search" id="property-search" name="search" class="form-control" placeholder="{{ __('Search address, city, zip...') }}" value="{{ request('search') }}">
+                </div>
             </div>
             <div class="col-md-2">
                 <label for="property-type-filter" class="visually-hidden">{{ __('Property type') }}</label>
@@ -40,7 +52,7 @@
                         <option value="{{ $val }}" {{ is_array(request('distress')) && in_array($val, request('distress')) ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
                 </select>
-                <small class="text-secondary">{{ __('Hold Ctrl to select multiple') }}</small>
+                <small class="text-secondary d-block mt-1 ps-2">{{ __('Hold Ctrl to select multiple') }}</small>
             </div>
             @else
             <div class="col-md-2">
@@ -53,16 +65,49 @@
                 </select>
             </div>
             @endif
-            <div class="col-auto">
-                <button type="submit" class="btn btn-outline-primary">{{ __('Filter') }}</button>
-            </div>
-            @if(request()->hasAny(['search', 'property_type', 'condition', 'distress', 'listing_status']))
-            <div class="col-auto">
+            <div class="col-auto ms-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-primary">{{ __('Filter') }}</button>
+                @if(request()->hasAny(['search', 'property_type', 'condition', 'distress', 'listing_status']))
                 <a href="{{ route('properties.index') }}" class="btn btn-outline-secondary">{{ __('Clear') }}</a>
+                @endif
             </div>
-            @endif
         </form>
     </div>
+    <div class="editorial-collection">
+        @forelse($properties as $property)
+            <article class="editorial-listing">
+                <a class="editorial-listing-media" href="{{ route('properties.show', $property) }}" aria-label="{{ __('View property') }}: {{ $property->full_address }}">
+                    <x-property-photograph :photo="$property->lead?->photos->first()" :address="$property->full_address" :priority="$loop->first" />
+                </a>
+                <div>
+                    <span class="editorial-kicker">{{ str_pad((string) (($properties->firstItem() ?? 1) + $loop->index), 2, '0', STR_PAD_LEFT) }} / {{ __(ucwords(str_replace('_', ' ', $property->property_type ?? 'Property'))) }}</span>
+                    <h2 class="editorial-listing-title"><a href="{{ route('properties.show', $property) }}">{{ $property->address }}</a></h2>
+                    <p class="editorial-listing-location">{{ $property->city }}, {{ $property->state }} {{ $property->zip_code }}</p>
+                    @php $displayPrice = ($businessMode ?? 'wholesale') === 'realestate' ? $property->list_price : $property->estimated_value; @endphp
+                    @if($displayPrice !== null)
+                        <div class="editorial-property-price">{{ Fmt::currency($displayPrice) }}</div>
+                        <span class="text-secondary small">{{ ($businessMode ?? 'wholesale') === 'realestate' ? __('List Price') : __('Est. Value') }}</span>
+                    @endif
+                    <ul class="editorial-property-facts">
+                        @if($property->bedrooms !== null)<li>{{ $property->bedrooms }} {{ __('Beds') }}</li>@endif
+                        @if($property->bathrooms !== null)<li>{{ $property->bathrooms }} {{ __('Baths') }}</li>@endif
+                        @if($property->square_footage)<li>{{ Fmt::area($property->square_footage) }}</li>@endif
+                        @if($property->year_built)<li>{{ __('Built') }} {{ $property->year_built }}</li>@endif
+                        @if($property->listing_status)<li>{{ __(ucfirst($property->listing_status)) }}</li>@endif
+                    </ul>
+                    <a href="{{ route('properties.show', $property) }}" class="editorial-text-link">{{ __('Explore property') }} <span aria-hidden="true">↗</span></a>
+                </div>
+            </article>
+        @empty
+            <div class="editorial-empty">
+                <span class="editorial-kicker mb-3">{{ __('Your portfolio') }}</span>
+                <h2>{{ __('Room for your next property.') }}</h2>
+                <p class="text-secondary">{{ __('No properties found. Add a property from a lead, or adjust your filters to explore your portfolio.') }}</p>
+            </div>
+        @endforelse
+    </div>
+    <details class="editorial-details">
+    <summary>{{ __('Detailed financial view') }}</summary>
     <div class="table-responsive">
         <table class="table table-vcenter card-table">
             <thead>
@@ -91,7 +136,7 @@
             <tbody>
                 @forelse($properties as $property)
                 <tr>
-                    <td>{{ $property->full_address }}</td>
+                    <td class="crm-property-title">{{ $property->full_address }}</td>
                     <td>
                         <a href="{{ route('leads.show', $property->lead_id) }}">{{ $property->lead->full_name ?? '-' }}</a>
                     </td>
@@ -151,6 +196,7 @@
             </tbody>
         </table>
     </div>
+    </details>
     <div class="card-footer d-flex align-items-center">
         <p class="m-0 text-secondary">{{ __('Showing') }} <span>{{ $properties->firstItem() ?? 0 }}</span> {{ __('to') }} <span>{{ $properties->lastItem() ?? 0 }}</span> {{ __('of') }} <span>{{ $properties->total() }}</span> {{ __('entries') }}</p>
         <div class="ms-auto">
