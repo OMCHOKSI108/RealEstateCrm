@@ -20,6 +20,11 @@
         body[data-bs-theme="dark"] {
             --tblr-link-color: color-mix(in srgb, var(--tblr-primary) 55%, white);
             --tblr-link-hover-color: color-mix(in srgb, var(--tblr-primary) 35%, white);
+            @if($luminance < 0.25)
+                --tblr-primary: #EAE7DF;
+                --tblr-primary-rgb: 234, 231, 223;
+                --crm-button-text: #141613;
+            @endif
         }
     </style>
 @endif

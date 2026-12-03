@@ -68,9 +68,9 @@
         max-width: 360px;
     }
 
-    /* Search bar shrink */
+    /* Search bar shrink when standalone; full-width inside capsule */
     #global-search-wrap {
-        width: 160px !important;
+        width: 100% !important;
     }
 
     /* Pipeline/Deal cards stack */
