@@ -97,6 +97,18 @@ class Tenant extends Model
         return $this->business_mode === 'realestate';
     }
 
+    /** Identify explicitly seeded workspaces, including the original demo installs. */
+    public function hasDemoWorkspaceData(): bool
+    {
+        $options = $this->custom_options ?? [];
+        if (array_key_exists('demo_data_loaded', $options)) {
+            return (bool) $options['demo_data_loaded'];
+        }
+
+        return in_array($this->slug, ['apex-wholesale', 'pinnacle-realty'], true)
+            && in_array($this->email, ['admin@demo.com', 'agent@demo.com'], true);
+    }
+
     public function users()
     {
         return $this->hasMany(User::class);
