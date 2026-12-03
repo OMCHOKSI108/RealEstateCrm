@@ -11,7 +11,7 @@
  * Bump CACHE_VERSION to invalidate all caches on deploy.
  */
 
-var CACHE_VERSION = 'v1.0.0';
+var CACHE_VERSION = 'v1.0.2-auth-layout';
 var STATIC_CACHE = 'rrrgroupcrm-static-' + CACHE_VERSION;
 var DYNAMIC_CACHE = 'rrrgroupcrm-dynamic-' + CACHE_VERSION;
 

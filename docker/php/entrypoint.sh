@@ -12,10 +12,9 @@ mkdir -p /var/www/storage/logs \
 chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache /var/www/plugins
 chmod -R ug+rwX /var/www/storage /var/www/bootstrap/cache /var/www/plugins
 
-# Fresh packaged installs need to create .env from the web installer.
-chown www-data:www-data /var/www
-chmod ug+rwx /var/www
-
+# Keep the bind-mounted source directory owned by the developer. Taking ownership
+# of /var/www prevents host tools from preparing their workspace on the next run.
+# The entrypoint creates the installer environment file below when needed.
 if [ ! -f /var/www/.env ] && [ -f /var/www/.env.example ]; then
     cp /var/www/.env.example /var/www/.env
     chown www-data:www-data /var/www/.env
