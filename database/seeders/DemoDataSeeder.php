@@ -36,6 +36,11 @@ class DemoDataSeeder extends Seeder
     {
         $faker = FakerFactory::create();
         $tenant = \App\Models\Tenant::find($tenantId);
+        if ($tenant) {
+            $options = $tenant->custom_options ?? [];
+            $options['demo_data_loaded'] = true;
+            $tenant->update(['custom_options' => $options]);
+        }
         $isRealEstate = $tenant && $tenant->business_mode === 'realestate';
 
         if ($isRealEstate) {
