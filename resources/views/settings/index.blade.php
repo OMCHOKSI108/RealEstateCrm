@@ -8,6 +8,10 @@
 @endsection
 
 @section('content')
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <p class="text-secondary mb-0">{{ __('Manage your company branding, users, roles, and workspace preferences.') }}</p>
+    <a href="{{ route('onboarding.index') }}" class="btn btn-sm">{{ __('Workspace setup') }}</a>
+</div>
 <div class="row">
     <div class="col-md-3 col-lg-2 mb-3">
         <div class="card">
@@ -132,16 +136,8 @@
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">{{ __('Timezone') }}</label>
-                            <select name="timezone" class="form-select">
-                                @foreach(\Fmt::timezones() as $region => $tzList)
-                                    <optgroup label="{{ $region }}">
-                                        @foreach($tzList as $tz => $label)
-                                            <option value="{{ $tz }}" {{ ($tenant->timezone ?? 'America/New_York') === $tz ? 'selected' : '' }}>{{ $label }}</option>
-                                        @endforeach
-                                    </optgroup>
-                                @endforeach
-                            </select>
+                            <label for="settings-timezone" class="form-label">{{ __('Timezone') }}</label>
+                            <x-timezone-picker id="settings-timezone" :value="$tenant->timezone ?? 'America/New_York'" />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">{{ __('Measurement System') }}</label>
@@ -318,7 +314,7 @@
                         <tbody>
                             @foreach($agents as $agent)
                             <tr>
-                                <td>{{ $agent->name }}</td>
+                                <td><span class="d-inline-flex align-items-center"><x-person-avatar :person="$agent" />{{ $agent->name }}</span></td>
                                 <td>{{ $agent->email }}</td>
                                 <td><span class="badge bg-blue-lt">{{ __(ucwords(str_replace('_', ' ', $agent->role->name ?? '-'))) }}</span></td>
                                 <td>

@@ -169,7 +169,7 @@
                     <td><input type="checkbox" class="form-check-input lead-checkbox" value="{{ $lead->id }}" aria-label="{{ __('Select') }} {{ $lead->full_name }}"></td>
                     <td class="text-secondary">{{ $lead->id }}</td>
                     <td>
-                        <a href="{{ route('leads.show', $lead) }}">{{ $lead->full_name }}</a>
+                        <a href="{{ route('leads.show', $lead) }}" class="d-inline-flex align-items-center"><x-person-avatar :person="$lead" />{{ $lead->full_name }}</a>
                         @if($lead->do_not_contact)
                             <span class="badge bg-red-lt ms-1">{{ __('DNC') }}</span>
                         @endif

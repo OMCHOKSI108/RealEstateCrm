@@ -96,7 +96,7 @@
                 <tr>
                     <td><input type="checkbox" class="form-check-input buyer-checkbox" value="{{ $buyer->id }}" aria-label="{{ __('Select') }} {{ $buyer->full_name }}"></td>
                     <td>
-                        <a href="{{ route('buyers.show', $buyer) }}">{{ $buyer->full_name }}</a>
+                        <a href="{{ route('buyers.show', $buyer) }}" class="d-inline-flex align-items-center"><x-person-avatar :person="$buyer" />{{ $buyer->full_name }}</a>
                     </td>
                     <td class="text-secondary">{{ $buyer->company ?? '-' }}</td>
                     <td class="text-secondary">@if($buyer->phone)<a href="tel:{{ $buyer->phone }}" class="text-reset text-decoration-none">{{ $buyer->phone }}</a>@else - @endif</td>
