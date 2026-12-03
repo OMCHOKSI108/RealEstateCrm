@@ -148,10 +148,12 @@ opened per deal from the deal detail page, via the **Disposition Room** button.
 - Flush tenant cache on demand
 
 ### Onboarding Wizard
-- 4-step guided setup for first-time admin after fresh install
-- Steps: Company Profile > Invite Team > Create First Lead > All Done
-- Skip option available at every step
-- Only triggers for users created by the installer
+- First admin login opens a focused setup screen with company name and logo upload.
+- Save timezone and currency, then create team accounts with roles and initial passwords.
+- Team creation is optional; no lead or deal is required to finish setup.
+- Reopen setup from Settings → Workspace setup.
+- New workspaces contain no sample business records. Default seeding adds essential roles and permissions only.
+- Demo workspaces include an explicit Remove demo data action, protected by password and typed confirmation. It clears the current demo workspace's CRM records, including manually added records, while preserving the administrator and real team accounts. Other tenants are unaffected.
 
 ### Dark Mode
 - Tabler dark theme toggle via `data-bs-theme` attribute
@@ -548,7 +550,7 @@ For the exact upgrade procedure, see [UPGRADE.md](UPGRADE.md).
 To load the full demo dataset (200 leads, 50 deals, 20 buyers, 6 users, etc.):
 
 ```bash
-php artisan db:seed
+php artisan db:seed --class=DemoWorkspaceSeeder
 ```
 
 ### Demo Credentials
@@ -646,7 +648,7 @@ rrrgroupcrm/
 │   ├── migrations/            # All database migrations
 │   └── seeders/
 │       ├── BaseSeeder.php     # Essential data only (used by installer)
-│       └── DatabaseSeeder.php # Full demo dataset
+│       └── DatabaseSeeder.php # Essential data only (demo is opt-in)
 ├── docs/
 │   └── plugin-development.md  # Plugin developer guide
 ├── lang/                      # JSON translation files (en, nl, de, fr, es, pt, it)
