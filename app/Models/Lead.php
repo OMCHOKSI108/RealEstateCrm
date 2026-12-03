@@ -15,6 +15,7 @@ class Lead extends Model
         'tenant_id',
         'agent_id',
         'first_name',
+        'avatar_path',
         'last_name',
         'phone',
         'email',

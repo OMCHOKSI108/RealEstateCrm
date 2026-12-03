@@ -14,6 +14,7 @@ class User extends Authenticatable
         'tenant_id',
         'role_id',
         'name',
+        'avatar_path',
         'email',
         'password',
         'is_active',
@@ -105,6 +106,15 @@ class User extends Authenticatable
         }
 
         return $this->role && $this->role->hasPermission($key);
+    }
+
+    public function needsWorkspaceSetup(): bool
+    {
+        return $this->isAdmin() && (
+            ! $this->onboarding_completed
+            || ($this->tenant?->hasDemoWorkspaceData()
+                && ! ($this->tenant->custom_options['workspace_setup_completed'] ?? false))
+        );
     }
 
     public function isAdmin(): bool

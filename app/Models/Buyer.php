@@ -13,6 +13,7 @@ class Buyer extends Model
     protected $fillable = [
         'tenant_id',
         'first_name',
+        'avatar_path',
         'last_name',
         'company',
         'phone',
