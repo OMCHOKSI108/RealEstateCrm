@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Validator;
+
+class SyncSuperAdminFromEnv extends Command
+{
+    protected $signature = 'admin:sync-env';
+    protected $description = 'Update the super admin login to match SUPER_ADMIN_USERNAME/SUPER_ADMIN_PASSWORD in .env';
+
+    public function handle(): int
+    {
+        $username = config('super_admin.username');
+        $password = config('super_admin.password');
+
+        if (blank($username) || blank($password)) {
+            $this->error('Set SUPER_ADMIN_USERNAME and SUPER_ADMIN_PASSWORD in .env first.');
+
+            return self::FAILURE;
+        }
+
+        $validator = Validator::make(
+            ['username' => $username, 'password' => $password],
+            ['username' => 'required|email', 'password' => 'required|string|min:8|max:72'],
+        );
+
+        if ($validator->fails()) {
+            $this->error($validator->errors()->first());
+
+            return self::FAILURE;
+        }
+
+        $user = User::where('email', $username)->first()
+            ?? User::whereHas('role', fn ($q) => $q->where('name', 'admin'))->oldest('id')->first();
+
+        if (! $user) {
+            $this->error('No admin user found. Run `php artisan app:install` first.');
+
+            return self::FAILURE;
+        }
+
+        $user->email = $username;
+        $user->password = $password;
+        $user->save();
+
+        $this->info("Synced admin login: {$user->email}");
+
+        return self::SUCCESS;
+    }
+}
