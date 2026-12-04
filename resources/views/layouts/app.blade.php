@@ -300,7 +300,7 @@
                         </li>
                     </ul>
                     {{-- ── Mode Indicator ──────────────────────── --}}
-                    <div class="px-3 py-2 mt-2" style="border-top: 1px solid rgba(255,255,255,0.08);">
+                    <div class="crm-sidebar-mode px-3 py-2 mt-2">
                         @php $isRE = ($businessMode ?? 'wholesale') === 'realestate'; @endphp
                         <div class="d-flex align-items-center gap-2">
                             <span class="avatar avatar-xs {{ $isRE ? 'bg-teal' : 'bg-blue' }} text-white" style="width: 22px; height: 22px; font-size: 0.6rem;">
@@ -311,8 +311,8 @@
                                 @endif
                             </span>
                             <div style="line-height: 1.2;">
-                                <div class="text-white" style="font-size: 0.7rem; font-weight: 600;">{{ $isRE ? __('Real Estate Agent') : __('Wholesale') }}</div>
-                                <div style="font-size: 0.6rem; color: rgba(255,255,255,0.5);">{{ __('Mode') }}</div>
+                                <div class="crm-sidebar-mode-title">{{ $isRE ? __('Real Estate Agent') : __('Wholesale') }}</div>
+                                <div class="crm-sidebar-mode-caption">{{ __('Mode') }}</div>
                             </div>
                         </div>
                     </div>
@@ -687,8 +687,8 @@
     {{-- Quick-Add FAB --}}
     @auth
     <style>
-        #quick-add-fab .btn-primary { transition: transform var(--crm-transition), box-shadow var(--crm-transition); box-shadow: var(--crm-shadow-dropdown) !important; }
-        #quick-add-fab .btn-primary:hover { transform: scale(1.04); box-shadow: 0 12px 28px rgba(var(--tblr-primary-rgb), 0.24) !important; }
+        #quick-add-fab .btn-primary { transition: transform var(--crm-transition), box-shadow var(--crm-transition); background: var(--fab-bg) !important; border-color: var(--fab-bg) !important; color: var(--fab-text) !important; box-shadow: 0 6px 22px rgba(var(--accent-rgb), .25) !important; }
+        #quick-add-fab .btn-primary:hover { transform: scale(1.04); box-shadow: 0 12px 28px rgba(var(--accent-rgb), 0.32) !important; }
         #quick-add-fab .dropdown-item { cursor: pointer; }
     </style>
     <div class="position-fixed" style="bottom: 24px; right: 24px; z-index: 1050;" id="quick-add-fab">

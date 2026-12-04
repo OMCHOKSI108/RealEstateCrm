@@ -274,56 +274,84 @@ function loadWidget(widget, el, renderFn) {
         .catch(() => { el.innerHTML = '<div class="text-center text-danger py-4">{{ __('Failed to load.') }}</div>'; });
 }
 
-const isDarkMode = document.body.getAttribute('data-bs-theme') === 'dark';
-const chartAxisColor = isDarkMode ? '#9CA196' : '#667382';
-const chartGridColor = isDarkMode ? '#32372E' : '#e6e8eb';
+// Resolve the shared CSS palette; synchronize appearance when the theme changes.
+const dashboardCharts = [];
+const chartToken = name => getComputedStyle(document.body).getPropertyValue(name).trim();
+const chartMotion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sourcePalette = () => Array.from({ length: 8 }, (_, i) => chartToken('--chart-' + (i + 1)));
+function mountDashboardChart(el, options) {
+    const chart = new ApexCharts(el, options);
+    dashboardCharts.push({ chart, type: options.chart.type });
+    chart.render();
+}
+new MutationObserver(() => {
+    dashboardCharts.forEach(({ chart, type }) => {
+        const color = chartToken('--muted-readable');
+        const options = {
+            colors: type === 'bar' ? [chartToken('--chart-leads'), chartToken('--chart-closed')] : sourcePalette(),
+            grid: { borderColor: chartToken('--chart-grid') },
+            legend: { labels: { colors: color } },
+        };
+        if (type === 'bar') {
+            options.xaxis = { labels: { style: { colors: color } } };
+            options.yaxis = { labels: { style: { colors: color } } };
+        } else {
+            options.stroke = { colors: [chartToken('--card')] };
+            options.plotOptions = { pie: { donut: { labels: { value: { color: chartToken('--text') }, total: { color } } } } };
+        }
+        chart.updateOptions(options, false, false);
+    });
+}).observe(document.body, { attributes: true, attributeFilter: ['data-bs-theme'] });
 
 // Monthly chart
 loadWidget('monthly', document.getElementById('chart-monthly'), function(data, el) {
     el.innerHTML = '';
-    new ApexCharts(el, {
+    mountDashboardChart(el, {
         chart: {
             type: 'bar',
             height: 260,
             fontFamily: 'inherit',
             toolbar: { show: false },
-            animations: { enabled: true, easing: 'easeinout', speed: 600 },
+            animations: { enabled: chartMotion, easing: 'easeout', speed: 250 },
         },
         series: [
             { name: '{{ __('New Leads') }}', data: data.leadsPerMonth },
             { name: '{{ __('Closed') }} {{ $modeTerms['deal_label'] ?? __('Deals') }}s', data: data.dealsPerMonth },
         ],
-        colors: ['#4e88cf', '#efbb93'],
+        colors: [chartToken('--chart-leads'), chartToken('--chart-closed')],
         plotOptions: {
-            bar: { columnWidth: '50%', borderRadius: 4 }
+            bar: { columnWidth: '35%', borderRadius: 8, borderRadiusApplication: 'end' }
         },
         xaxis: {
             categories: data.months,
             axisBorder: { show: false },
             axisTicks: { show: false },
-            labels: { style: { colors: chartAxisColor, fontSize: '12px' } }
+            labels: { style: { colors: chartToken('--muted-readable'), fontSize: '12px' } }
         },
         yaxis: {
-            labels: { style: { colors: chartAxisColor, fontSize: '12px' } }
+            axisBorder: { show: false },
+            axisTicks: { show: false },
+            labels: { style: { colors: chartToken('--muted-readable'), fontSize: '12px' } }
         },
         grid: {
             strokeDashArray: 4,
-            borderColor: chartGridColor,
+            borderColor: chartToken('--chart-grid'),
             padding: { top: -10, right: 0, bottom: -10, left: 0 }
         },
         legend: {
             position: 'top',
             horizontalAlign: 'right',
             fontSize: '12px',
-            labels: { colors: chartAxisColor },
-            markers: { radius: 12 },
+            labels: { colors: chartToken('--muted-readable') },
+            markers: { width: 6, height: 6, radius: 6 },
         },
+        fill: { opacity: 1 },
         dataLabels: { enabled: false },
         tooltip: {
-            theme: isDarkMode ? 'dark' : 'light',
+            theme: 'light',
             y: { formatter: val => val }
         },
-    }).render();
+    });
 });
 
 // Lead sources donut
@@ -332,53 +360,58 @@ loadWidget('sources', document.getElementById('chart-sources'), function(data, e
     const sourceLabels = data.leadSources.map(s => s.lead_source.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
     const sourceData = data.leadSources.map(s => s.count);
 
-    new ApexCharts(el, {
+    mountDashboardChart(el, {
         chart: {
             type: 'donut',
             height: 260,
             fontFamily: 'inherit',
-            animations: { enabled: true, easing: 'easeinout', speed: 600 },
+            animations: { enabled: chartMotion, easing: 'easeout', speed: 250 },
         },
         series: sourceData,
         labels: sourceLabels,
-        colors: ['#4e88cf', '#efbb93', '#7e91bc', '#67a89b', '#b7a0cd', '#94a3b8'],
+        colors: sourcePalette(),
         legend: {
             position: 'bottom',
             fontSize: '12px',
-            labels: { colors: chartAxisColor },
-            markers: { radius: 12 },
+            labels: { colors: chartToken('--muted-readable') },
+            markers: { width: 6, height: 6, radius: 6 },
         },
         plotOptions: {
             pie: {
                 donut: {
-                    size: '60%',
+                    size: '72%',
                     labels: {
                         show: true,
                         value: {
-                            color: isDarkMode ? '#faf9f5' : '#292c28',
+                            color: chartToken('--text'),
+                            fontFamily: chartToken('--crm-font-serif'),
+                            fontSize: '32px',
+                            fontWeight: 400,
                         },
                         total: {
                             show: true,
                             label: '{{ __('Total') }}',
                             fontSize: '12px',
-                            color: chartAxisColor,
+                            color: chartToken('--muted-readable'),
                         }
                     }
                 }
             }
         },
+        fill: { opacity: 1 },
         dataLabels: { enabled: false },
-        stroke: { width: 2 },
+        stroke: { width: 2, colors: [chartToken('--card')] },
         tooltip: {
+            theme: 'light',
             fillSeriesColor: false,
         },
-    }).render();
+    });
 });
 
 // Pipeline value by stage
 loadWidget('pipeline', document.getElementById('pipeline-value'), function(data, el) {
     @php
-        $stageColors = ['bg-azure','bg-blue','bg-indigo','bg-purple','bg-green','bg-teal','bg-cyan','bg-yellow','bg-lime','bg-pink','bg-orange'];
+        $stageColors = ['crm-stage-1','crm-stage-2','crm-stage-3','crm-stage-4','crm-stage-5','crm-stage-6','crm-stage-7','crm-stage-8'];
     @endphp
     const stages = {
         @foreach(\App\Models\Deal::stageLabels() as $key => $label)

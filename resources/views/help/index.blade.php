@@ -5,18 +5,19 @@
 @section('content')
 <div class="container-xl">
     {{-- Hero search --}}
-    <div class="card bg-primary text-white mb-4">
+    <div class="card crm-help-hero mb-4">
         <div class="card-body text-center py-5">
-            <h1 class="mb-2" style="font-size: 1.75rem; font-weight: 700;">{{ __('How can we help you?') }}</h1>
-            <p class="mb-4 opacity-75">{{ __('Search our knowledge base or browse categories below.') }}</p>
+            <h1 class="crm-help-title mb-2">{{ __('How can we help you?') }}</h1>
+            <p class="crm-help-description mb-4">{{ __('Search our knowledge base or browse categories below.') }}</p>
             <div class="row justify-content-center">
                 <div class="col-lg-6">
                     <form method="GET" action="{{ route('help.index') }}">
                         <div class="input-icon">
-                            <span class="input-icon-addon" style="color: #999;">
+                            <span class="input-icon-addon">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7"/><line x1="21" y1="21" x2="15" y2="15"/></svg>
                             </span>
-                            <input type="text" name="q" class="form-control form-control-lg" placeholder="{{ __('Search articles...') }}" value="{{ $search ?? '' }}" style="color: #1e293b;">
+                            <label for="help-search" class="visually-hidden">{{ __('Search articles') }}</label>
+                            <input id="help-search" type="text" name="q" class="form-control form-control-lg" placeholder="{{ __('Search articles...') }}" value="{{ $search ?? '' }}">
                         </div>
                     </form>
                 </div>
@@ -34,7 +35,7 @@
     @forelse($articles as $category)
         <div class="mb-4">
             <div class="d-flex align-items-center mb-3">
-                <span class="avatar avatar-sm bg-primary-lt text-primary me-2">
+                <span class="avatar avatar-sm crm-category-icon me-2">
                     @switch($category['icon'])
                         @case('rocket')
                             <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3"/><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3"/><circle cx="15" cy="9" r="1"/></svg>

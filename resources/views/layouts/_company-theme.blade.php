@@ -10,20 +10,20 @@
         $buttonText = $luminance > 0.179 ? '#0f172a' : '#fff';
     @endphp
     <style>
-        :root, [data-bs-theme] {
+        :root, body[data-bs-theme] {
             --tblr-primary: {{ $themeColor }};
             --tblr-primary-rgb: {{ implode(', ', $rgb) }};
             --crm-button-text: {{ $buttonText }};
-            --tblr-link-color: color-mix(in srgb, var(--tblr-primary) 60%, black);
-            --tblr-link-hover-color: color-mix(in srgb, var(--tblr-primary) 40%, black);
+            --tblr-link-color: var(--link);
+            --tblr-link-hover-color: var(--link-hover);
         }
         body[data-bs-theme="dark"] {
-            --tblr-link-color: color-mix(in srgb, var(--tblr-primary) 55%, white);
-            --tblr-link-hover-color: color-mix(in srgb, var(--tblr-primary) 35%, white);
+            --tblr-link-color: var(--link);
+            --tblr-link-hover-color: var(--link-hover);
             @if($luminance < 0.25)
-                --tblr-primary: #EAE7DF;
-                --tblr-primary-rgb: 234, 231, 223;
-                --crm-button-text: #141613;
+                --tblr-primary: var(--button-bg);
+                --tblr-primary-rgb: var(--button-rgb);
+                --crm-button-text: var(--button-text);
             @endif
         }
     </style>
