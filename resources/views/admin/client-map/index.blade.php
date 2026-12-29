@@ -290,10 +290,15 @@
     });
 
     function initMap() {
-        // Initial center on Continental US (lat: 38.5, lng: -96.5, zoom: 4)
+        @php
+            $isIndia = (auth()->user()?->tenant?->country ?? 'US') === 'IN';
+            $initLat = $isIndia ? 22.5 : 38.5;
+            $initLng = $isIndia ? 79.0 : -96.5;
+            $initZoom = $isIndia ? 5 : 4;
+        @endphp
         map = L.map('cluster-map', {
-            center: [38.5, -96.5],
-            zoom: 4,
+            center: [{{ $initLat }}, {{ $initLng }}],
+            zoom: {{ $initZoom }},
             minZoom: 2,
             maxZoom: 18,
             worldCopyJump: true

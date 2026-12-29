@@ -12,3 +12,8 @@
 }
 
 /* Shared CRM component styles are served directly from public/css/crm-theme.css. */
+
+/* Neutralize Tailwind's .collapse (visibility: collapse) which conflicts with Tabler/Bootstrap .collapse & .navbar-collapse */
+.collapse {
+    visibility: visible;
+}

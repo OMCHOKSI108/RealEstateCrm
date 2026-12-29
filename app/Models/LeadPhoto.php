@@ -44,6 +44,10 @@ class LeadPhoto extends Model
 
     public function getUrlAttribute(): string
     {
+        if (str_starts_with((string) $this->path, 'http://') || str_starts_with((string) $this->path, 'https://')) {
+            return $this->path;
+        }
+
         return asset('storage/' . $this->path);
     }
 
