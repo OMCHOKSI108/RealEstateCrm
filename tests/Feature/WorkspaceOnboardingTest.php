@@ -31,8 +31,8 @@ class WorkspaceOnboardingTest extends TestCase
 
     public function test_login_redirects_new_admin_to_setup(): void
     {
-        $this->createTenantWithAdmin([], ['onboarding_completed' => false]);
-        $this->post('/login', ['email' => 'admin@test.com', 'password' => 'password'])
+        $admin = $this->createTenantWithAdmin([], ['onboarding_completed' => false]);
+        $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
             ->assertRedirect(route('onboarding.index'));
     }
 

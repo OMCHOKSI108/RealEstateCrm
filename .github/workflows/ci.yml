@@ -2,7 +2,6 @@ name: Security & Test Suite
 
 on:
   push:
-    branches: [ main ]
   pull_request:
     branches: [ main ]
 
@@ -27,7 +26,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring, pdo, pdo_sqlite, bcmath, intl, zip
+          extensions: mbstring, pdo, pdo_sqlite, bcmath, intl, zip, gd, curl, xml
           coverage: none
 
       - name: Cache Composer Dependencies
@@ -51,10 +50,33 @@ jobs:
       - name: Generate Application Key
         run: php artisan key:generate --force
 
-      - name: Execute Feature & Unit Tests
+      - name: Execute Backend Feature & Unit Tests
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: ":memory:"
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-        run: php artisan test --stop-on-failure
+        run: php artisan test --testsuite=Unit,Feature --stop-on-failure
+
+  frontend-build-and-tests:
+    name: Frontend Build & Asset Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install NPM Dependencies
+        run: npm ci
+
+      - name: Build Frontend Assets (Vite)
+        run: npm run build
+
+      - name: Run Frontend Asset & Manifest Tests
+        run: npm test

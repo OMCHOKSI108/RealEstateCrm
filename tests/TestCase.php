@@ -70,6 +70,7 @@ abstract class TestCase extends BaseTestCase
             'tenant_id' => $this->tenant->id,
             'role_id' => $adminRole->id,
             'is_active' => true,
+            'onboarding_completed' => true,
         ], $userOverrides));
 
         return $this->adminUser;
