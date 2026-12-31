@@ -1,0 +1,142 @@
+name: insulacrm
+
+x-backend-runtime: &backend-runtime
+  env_file: ../.env
+  working_dir: /var/www/server
+  restart: unless-stopped
+  environment: &backend-environment
+    DB_CONNECTION: pgsql
+    DB_HOST: database
+    DB_PORT: 5432
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  volumes:
+    - ..:/var/www
+  networks: [crm]
+
+services:
+  database:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.database
+    container_name: rrrgroupcrm-postgres
+    env_file: ../.env
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-rrrgroupcrm}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports: ["127.0.0.1:${DB_EXTERNAL_PORT:-5433}:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    restart: unless-stopped
+    networks: [crm]
+    healthcheck:
+      test: ["CMD", "database-healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.redis
+    container_name: rrrgroupcrm-redis
+    env_file: ../.env
+    ports: ["127.0.0.1:${REDIS_EXTERNAL_PORT:-6380}:6379"]
+    volumes: ["redis-data:/data"]
+    restart: unless-stopped
+    networks: [crm]
+    healthcheck:
+      test: ["CMD", "redis-healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.frontend
+    container_name: rrrgroupcrm-frontend
+    volumes: ["../server/public/build:/usr/share/nginx/html/build"]
+    env_file: ../.env
+    restart: unless-stopped
+    networks: [crm]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    <<: *backend-runtime
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.backend
+    container_name: rrrgroupcrm-backend
+    depends_on:
+      database: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      frontend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "backend-healthcheck"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 15
+
+  worker:
+    <<: *backend-runtime
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.worker
+    container_name: rrrgroupcrm-worker
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(str_contains(file_get_contents(\"/proc/1/cmdline\"), \"queue:work\") ? 0 : 1);'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+  scheduler:
+    <<: *backend-runtime
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.scheduler
+    container_name: rrrgroupcrm-scheduler
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(str_contains(file_get_contents(\"/proc/1/cmdline\"), \"schedule:work\") ? 0 : 1);'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+  nginx:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.nginx
+    container_name: rrrgroupcrm-nginx
+    env_file: ../.env
+    ports: ["${APP_PORT:-8080}:80"]
+    volumes:
+      - ../server/public:/var/www/server/public:ro
+      - ../server/storage:/var/www/server/storage:ro
+    restart: unless-stopped
+    networks: [crm]
+    depends_on:
+      backend: { condition: service_healthy }
+      frontend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/up | grep -q 'Application up'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  crm:
+    name: insulacrm-network
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:
