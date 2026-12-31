@@ -34,7 +34,7 @@ class LogSmsProvider implements SmsProviderInterface
 
     public function configFields(): array
     {
-        return [];
+        return \App\Support\Constants::DATA_MAPS['APP_INTEGRATIONS_SMS_LOGSMSPROVIDER_CONFIGFIELDS'];
     }
 
     public function setConfig(array $config): void

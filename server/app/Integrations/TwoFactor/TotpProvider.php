@@ -92,6 +92,6 @@ class TotpProvider implements TwoFactorProviderInterface
 
     public function configFields(): array
     {
-        return [];
+        return \App\Support\Constants::DATA_MAPS['APP_INTEGRATIONS_TWOFACTOR_TOTPPROVIDER_CONFIGFIELDS'];
     }
 }
