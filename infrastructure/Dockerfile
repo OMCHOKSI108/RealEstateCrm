@@ -1,3 +1,11 @@
+FROM node:22-alpine AS frontend-build
+WORKDIR /build/client
+COPY client/package.json client/package-lock.json ./
+RUN npm ci
+COPY client/ ./
+COPY shared-constants/ /build/shared-constants/
+RUN npm run build
+
 FROM php:8.2-fpm
 
 # Arguments for user mapping
@@ -34,6 +42,8 @@ RUN set -eux; \
     zip \
     unzip \
     supervisor \
+    libfcgi-bin \
+    gosu \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install \
         pdo_pgsql \
@@ -56,30 +66,50 @@ RUN set -eux; \
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # Set working directory
-WORKDIR /var/www
+WORKDIR /var/www/server
 
 # Copy composer files first for better layer caching
-COPY composer.json composer.lock ./
+COPY server/composer.json server/composer.lock ./
 
 # Install dependencies (no dev for production)
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 
 # Copy the rest of the application
-COPY . .
+COPY server/ /var/www/server/
+COPY database/ /var/www/database/
+COPY shared-constants/ /var/www/shared-constants/
+COPY client/resources/ /var/www/client/resources/
+COPY VERSION .env.example /var/www/
+
+COPY --from=frontend-build /build/server/public/build /var/www/server/public/build
+
+RUN mkdir -p storage/logs storage/framework/cache/data storage/framework/sessions storage/framework/views bootstrap/cache plugins
 
 # Generate optimized autoload
 RUN composer dump-autoload --optimize
 
+# Match the developer UID without changing ownership of the source checkout.
+RUN groupmod -g 1000 www-data && usermod -u 1000 -g 1000 www-data
+
 # Set permissions
 RUN chown -R www-data:www-data /var/www \
-    && chmod -R 775 /var/www/storage \
-    && chmod -R 775 /var/www/bootstrap/cache \
-    && chmod -R 775 /var/www/plugins
+    && chmod -R 775 /var/www/server/storage \
+    && chmod -R 775 /var/www/server/bootstrap/cache \
+    && chmod -R 775 /var/www/server/plugins
 
 # Copy PHP config
-COPY docker/php/local.ini /usr/local/etc/php/conf.d/local.ini
-COPY docker/php/entrypoint.sh /usr/local/bin/rrrgroupcrm-entrypoint
+COPY infrastructure/docker/php/local.ini /usr/local/etc/php/conf.d/local.ini
+COPY infrastructure/docker/php/entrypoint.sh /usr/local/bin/rrrgroupcrm-entrypoint
 RUN chmod +x /usr/local/bin/rrrgroupcrm-entrypoint
+
+COPY infrastructure/docker/backend/healthcheck.sh /usr/local/bin/backend-healthcheck
+RUN chmod +x /usr/local/bin/backend-healthcheck \
+    && rm -f /var/www/server/public/storage \
+    && ln -s ../storage/app/public /var/www/server/public/storage
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=10 CMD backend-healthcheck
+
+# Bootstrap dependencies for a fresh source-mounted checkout without requiring host Composer.
+RUN cp -a /var/www/server/vendor /opt/insulacrm-vendor
 
 # Expose port 9000 for PHP-FPM
 EXPOSE 9000
