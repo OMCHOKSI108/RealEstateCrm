@@ -4,7 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
 
-class CacheService
+class CacheService extends \App\Core\BaseService
 {
     /**
      * Get tenant-scoped cache key.
