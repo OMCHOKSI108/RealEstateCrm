@@ -7,10 +7,10 @@ Environment configuration is defined in `.env.example`. Copy it to `.env` before
 | Group | Key | Default | Description |
 |---|---|---|---|
 | App | `APP_ENV` | `production` | Application environment (`local`, `testing`, `production`) |
-| App | `APP_KEY` | *(empty)* | Required encryption key (`php artisan key:generate`) |
+| App | `APP_KEY` | *(empty)* | Required encryption key (`php server/artisan key:generate`) |
 | App | `APP_DEBUG` | `false` | Enable debug output (`false` in production) |
 | App | `APP_URL` | `http://localhost` | Base application URL |
-| Admin | `SUPER_ADMIN_USERNAME` | *(empty)* | Initial super admin email (`php artisan app:sync-super-admin`) |
+| Admin | `SUPER_ADMIN_USERNAME` | *(empty)* | Initial super admin email (`php server/artisan app:sync-super-admin`) |
 | Admin | `SUPER_ADMIN_PASSWORD` | *(empty)* | Initial super admin password |
 | Database | `DB_CONNECTION` | `pgsql` | Driver (`pgsql`, `mysql`, or `sqlite`) |
 | Database | `DB_HOST` | `127.0.0.1` | Database host (`postgres` inside Docker Compose) |
@@ -53,5 +53,5 @@ Admins configure workspace behavior under **Settings**:
 
 ## Demo Data Seeders
 
-- **US Wholesale Demo:** `php artisan db:seed --class=DemoWorkspaceSeeder` (Admin: `admin@demo.com` / `password`).
-- **Indian Real Estate Demo:** `php artisan db:seed --class=IndianCrmDemoSeeder` (Admin: `admin@bharat-demo.test` / `BharatDemo@2026!`; see [indian-demo-data.md](indian-demo-data.md)).
+- **US Wholesale Demo:** `php server/artisan db:seed --class=DemoWorkspaceSeeder` (Admin: `admin@demo.com` / `password`).
+- **Indian Real Estate Demo:** `php server/artisan db:seed --class=IndianCrmDemoSeeder` (Admin: `admin@bharat-demo.test` / `BharatDemo@2026!`; see [indian-demo-data.md](indian-demo-data.md)).
