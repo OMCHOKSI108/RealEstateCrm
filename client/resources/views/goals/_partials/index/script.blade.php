@@ -1,0 +1,1 @@
+<script>@include('goals._partials.index.ai-forecast-buttons')@include('goals._partials.index.script-events')</script>
