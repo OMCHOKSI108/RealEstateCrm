@@ -3,30 +3,18 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class SavedView extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'user_id',
-        'entity_type',
-        'name',
-        'filters',
-        'is_shared',
-        'is_default',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_SAVEDVIEW_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'filters' => 'array',
-            'is_shared' => 'boolean',
-            'is_default' => 'boolean',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_SAVEDVIEW_CASTS'];
     }
 
-    public const ENTITY_TYPES = ['leads', 'deals', 'buyers', 'properties', 'showings'];
+    public const ENTITY_TYPES = \App\Support\Constants::SAVED_VIEW_ENTITY_TYPES;
 
     protected static function booted(): void
     {
