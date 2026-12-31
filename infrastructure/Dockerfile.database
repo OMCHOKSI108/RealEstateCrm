@@ -1,0 +1,7 @@
+FROM postgres:17-alpine
+COPY infrastructure/docker/postgres/entrypoint.sh /usr/local/bin/insulacrm-postgres
+COPY infrastructure/docker/postgres/healthcheck.sh /usr/local/bin/database-healthcheck
+RUN chmod +x /usr/local/bin/insulacrm-postgres /usr/local/bin/database-healthcheck
+ENTRYPOINT ["insulacrm-postgres"]
+CMD ["postgres"]
+HEALTHCHECK --interval=10s --timeout=5s --retries=10 CMD database-healthcheck
