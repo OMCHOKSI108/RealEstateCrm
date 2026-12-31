@@ -4,26 +4,15 @@ namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class Activity extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'tenant_id',
-        'lead_id',
-        'deal_id',
-        'agent_id',
-        'type',
-        'subject',
-        'body',
-        'logged_at',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_ACTIVITY_FILLABLE'];
 
-    protected $casts = [
-        'logged_at' => 'datetime',
-    ];
+    protected $casts = \App\Support\Constants::DATA_MAPS['APP_MODELS_ACTIVITY_CASTS'];
 
     protected static function booted(): void
     {
