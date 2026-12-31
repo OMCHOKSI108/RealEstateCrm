@@ -16,7 +16,7 @@ class DispatchWebhook implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 3;
-    public array $backoff = [10, 60, 300];
+    public array $backoff = \App\Support\Constants::DATA_MAPS['APP_JOBS_DISPATCHWEBHOOK_BACKOFF'];
 
     public function __construct(
         public Webhook $webhook,
