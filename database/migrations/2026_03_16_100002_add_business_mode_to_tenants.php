@@ -3,16 +3,14 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::table('tenants', function (Blueprint $table) {
-            $table->string('business_mode', 20)->default('wholesale')->after('name');
+            $table->string('business_mode', 20)->default(\App\Support\Constants::ENUM_WHOLESALE)->after('name');
         });
     }
-
     public function down(): void
     {
         Schema::table('tenants', function (Blueprint $table) {

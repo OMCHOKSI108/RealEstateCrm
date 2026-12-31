@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration
 {
     public function up(): void
@@ -28,37 +27,34 @@ return new class extends Migration
         } elseif ($driver === 'sqlite') {
             // SQLite ENUM creates CHECK constraints that block new values.
             // Use Laravel's change() which recreates the table without the CHECK.
-            Schema::table('deals', function (Blueprint $table) {
-                $table->string('stage', 50)->default('prospecting')->change();
+            Schema::table(\App\Support\Constants::ENUM_DEALS, function (Blueprint $table) {
+                $table->string('stage', 50)->default(\App\Support\Constants::ENUM_PROSPECTING)->change();
             });
-            Schema::table('leads', function (Blueprint $table) {
-                $table->string('status', 50)->default('new')->change();
+            Schema::table(\App\Support\Constants::ENUM_LEADS, function (Blueprint $table) {
+                $table->string(\App\Support\Constants::ENUM_STATUS, 50)->default(\App\Support\Constants::ENUM_NEW)->change();
             });
-            Schema::table('properties', function (Blueprint $table) {
-                $table->string('property_type', 50)->default('single_family')->change();
-                $table->string('condition', 50)->nullable()->change();
+            Schema::table(\App\Support\Constants::ENUM_PROPERTIES, function (Blueprint $table) {
+                $table->string('property_type', 50)->default(\App\Support\Constants::ENUM_SINGLE_FAMILY)->change();
+                $table->string(\App\Support\Constants::ENUM_CONDITION, 50)->nullable()->change();
             });
         }
-
         // Add indexes for query performance (stage/status are frequently filtered)
-        if (!$this->hasIndex('deals', 'deals_stage_index')) {
-            Schema::table('deals', function (Blueprint $table) {
+        if (!$this->hasIndex(\App\Support\Constants::ENUM_DEALS, 'deals_stage_index')) {
+            Schema::table(\App\Support\Constants::ENUM_DEALS, function (Blueprint $table) {
                 $table->index('stage');
             });
         }
-        if (!$this->hasIndex('leads', 'leads_status_index')) {
-            Schema::table('leads', function (Blueprint $table) {
-                $table->index('status');
+        if (!$this->hasIndex(\App\Support\Constants::ENUM_LEADS, 'leads_status_index')) {
+            Schema::table(\App\Support\Constants::ENUM_LEADS, function (Blueprint $table) {
+                $table->index(\App\Support\Constants::ENUM_STATUS);
             });
         }
     }
-
     public function down(): void
     {
         // Reverting to ENUM is not safe if new values have been inserted.
         // This migration is intentionally non-reversible.
     }
-
     private function hasIndex(string $table, string $indexName): bool
     {
         $driver = DB::getDriverName();
@@ -66,12 +62,10 @@ return new class extends Migration
             $indexes = DB::select("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name=? AND name=?", [$table, $indexName]);
             return count($indexes) > 0;
         }
-
         if ($driver === 'pgsql') {
             $indexes = DB::select("SELECT indexname FROM pg_indexes WHERE tablename = ? AND indexname = ?", [$table, $indexName]);
             return count($indexes) > 0;
         }
-
         $indexes = DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
         return count($indexes) > 0;
     }
