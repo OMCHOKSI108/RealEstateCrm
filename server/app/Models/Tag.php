@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class Tag extends Model
 {
-    protected $fillable = ['tenant_id', 'name', 'color'];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_TAG_FILLABLE'];
 
     protected static function booted(): void
     {
