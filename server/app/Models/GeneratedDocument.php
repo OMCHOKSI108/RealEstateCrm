@@ -3,19 +3,11 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class GeneratedDocument extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'deal_id',
-        'template_id',
-        'user_id',
-        'name',
-        'content',
-        'pdf_path',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_GENERATEDDOCUMENT_FILLABLE'];
 
     protected static function booted(): void
     {
