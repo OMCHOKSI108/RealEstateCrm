@@ -9,11 +9,11 @@ import { promisify } from 'node:util';
 const execute = promisify(execFile);
 const probe = path.resolve(import.meta.dirname, '../../infrastructure/docker/backend/healthcheck.sh');
 
-async function runProbe(upstream) {
+async function runProbe(upstream, extraEnv = {}) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'insula-health-'));
     try {
         fs.writeFileSync(path.join(directory, 'cgi-fcgi'), `#!/bin/sh\n${upstream}\n`, { mode: 0o755 });
-        const env = { ...process.env, PATH: `${directory}:${process.env.PATH}` };
+        const env = { ...process.env, ...extraEnv, PATH: `${directory}:${process.env.PATH}` };
         for (const key of ['REMOTE_ADDR', 'SERVER_NAME', 'SERVER_PORT', 'SERVER_PROTOCOL', 'HTTP_HOST']) {
             delete env[key];
         }
@@ -41,4 +41,11 @@ test('probe rejects an unavailable FastCGI backend', async () => {
 
 test('probe rejects HTTP failure even when its body contains the health text', async () => {
     await assert.rejects(runProbe("printf 'Status: 500 Internal Server Error\\r\\n\\r\\nApplication up\\n'"), { code: 1 });
+});
+
+test('probe does not leak container APP_KEY into FastCGI request parameters', async () => {
+    await runProbe(`
+[ -z "\${APP_KEY+x}" ] || { echo 'Leaked APP_KEY into FastCGI params' >&2; exit 1; }
+printf 'Content-Type: text/html\\r\\n\\r\\nApplication up\\n'
+`, { APP_KEY: '' });
 });

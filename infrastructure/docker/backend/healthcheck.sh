@@ -1,8 +1,9 @@
 #!/usr/bin/env sh
 set -eu
-# Direct FastCGI requests must include client/server metadata, just as Nginx does.
-# Symfony's trusted-proxy handling needs a non-null REMOTE_ADDR.
-RESPONSE=$(SCRIPT_FILENAME=/var/www/server/public/index.php \
+# Direct FastCGI requests must mirror Nginx: include local HTTP metadata and do not
+# forward stale container env vars (such as an empty APP_KEY before entrypoint keygen).
+RESPONSE=$(env -i PATH="$PATH" \
+    SCRIPT_FILENAME=/var/www/server/public/index.php \
     SCRIPT_NAME=/index.php REQUEST_METHOD=GET REQUEST_URI=/up QUERY_STRING='' \
     REMOTE_ADDR=127.0.0.1 REMOTE_PORT=0 SERVER_NAME=localhost SERVER_PORT=80 \
     SERVER_PROTOCOL=HTTP/1.1 HTTP_HOST=localhost GATEWAY_INTERFACE=CGI/1.1 \
