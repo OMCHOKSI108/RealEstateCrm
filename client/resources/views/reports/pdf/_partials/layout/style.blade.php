@@ -1,0 +1,1 @@
+<style>@include('reports.pdf._partials.layout.style-events')@include('reports.pdf._partials.layout.style-events-2')@include('reports.pdf._partials.layout.style-events-3')</style>
