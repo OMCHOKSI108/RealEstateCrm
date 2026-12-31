@@ -2,70 +2,23 @@
 
 namespace App\Services;
 
-class AddressNormalizationService
+class AddressNormalizationService extends \App\Core\BaseService
 {
     /**
      * Map of common street type abbreviations to their full forms.
      * Keys are lowercase canonical abbreviations; values are the full word.
      */
-    protected static array $streetTypes = [
-        'st'    => 'Street',
-        'str'   => 'Street',
-        'ave'   => 'Avenue',
-        'av'    => 'Avenue',
-        'blvd'  => 'Boulevard',
-        'boul'  => 'Boulevard',
-        'dr'    => 'Drive',
-        'drv'   => 'Drive',
-        'ln'    => 'Lane',
-        'ct'    => 'Court',
-        'crt'   => 'Court',
-        'rd'    => 'Road',
-        'pl'    => 'Place',
-        'cir'   => 'Circle',
-        'hwy'   => 'Highway',
-        'pkwy'  => 'Parkway',
-        'pky'   => 'Parkway',
-        'ter'   => 'Terrace',
-        'terr'  => 'Terrace',
-        'trl'   => 'Trail',
-        'way'   => 'Way',
-    ];
+    protected static array $streetTypes = \App\Support\Constants::DATA_MAPS['APP_SERVICES_ADDRESSNORMALIZATIONSERVICE_STREETTYPES'];
 
     /**
      * Map of directional abbreviations to their full forms.
      */
-    protected static array $directionals = [
-        'n'  => 'N',
-        'n.' => 'N',
-        's'  => 'S',
-        's.' => 'S',
-        'e'  => 'E',
-        'e.' => 'E',
-        'w'  => 'W',
-        'w.' => 'W',
-        'ne' => 'NE',
-        'nw' => 'NW',
-        'se' => 'SE',
-        'sw' => 'SW',
-    ];
+    protected static array $directionals = \App\Support\Constants::DATA_MAPS['APP_SERVICES_ADDRESSNORMALIZATIONSERVICE_DIRECTIONALS'];
 
     /**
      * Unit type abbreviations to normalize.
      */
-    protected static array $unitTypes = [
-        'apt'   => 'Apt',
-        'apt.'  => 'Apt',
-        'apartment' => 'Apt',
-        'ste'   => 'Ste',
-        'ste.'  => 'Ste',
-        'suite' => 'Ste',
-        'unit'  => 'Unit',
-        'fl'    => 'Fl',
-        'fl.'   => 'Fl',
-        'floor' => 'Fl',
-        '#'     => '#',
-    ];
+    protected static array $unitTypes = \App\Support\Constants::DATA_MAPS['APP_SERVICES_ADDRESSNORMALIZATIONSERVICE_UNITTYPES'];
 
     /**
      * Normalize an address string.
