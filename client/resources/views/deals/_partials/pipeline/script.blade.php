@@ -1,0 +1,1 @@
+<script>@include('deals._partials.pipeline.dealid')@include('deals._partials.pipeline.deal-edit-form')@include('deals._partials.pipeline.panel-save-btn')@include('deals._partials.pipeline.applyfilters')@include('deals._partials.pipeline.aianalyzedeal')</script>

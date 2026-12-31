@@ -1,0 +1,1 @@
+<style>@include('deals._partials.pipeline.style-events')@include('deals._partials.pipeline.style-events-2')@include('deals._partials.pipeline.style-events-3')</style>
