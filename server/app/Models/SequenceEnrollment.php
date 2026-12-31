@@ -3,24 +3,15 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class SequenceEnrollment extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'sequence_id',
-        'lead_id',
-        'current_step',
-        'last_step_at',
-        'status',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_SEQUENCEENROLLMENT_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'last_step_at' => 'datetime',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_SEQUENCEENROLLMENT_CASTS'];
     }
 
     protected static function booted(): void

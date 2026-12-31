@@ -3,21 +3,15 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class Sequence extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'name',
-        'is_active',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_SEQUENCE_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'is_active' => 'boolean',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_SEQUENCE_CASTS'];
     }
 
     protected static function booted(): void
