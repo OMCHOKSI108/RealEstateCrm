@@ -1,6 +1,6 @@
 <?php
 
-$versionFile = base_path('VERSION');
+$versionFile = dirname(base_path()).'/VERSION';
 $appVersion = file_exists($versionFile)
     ? trim((string) file_get_contents($versionFile))
     : '1.0.0';
