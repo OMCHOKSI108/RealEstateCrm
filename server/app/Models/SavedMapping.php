@@ -3,21 +3,15 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class SavedMapping extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'name',
-        'column_mapping',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_SAVEDMAPPING_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'column_mapping' => 'array',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_SAVEDMAPPING_CASTS'];
     }
 
     protected static function booted(): void

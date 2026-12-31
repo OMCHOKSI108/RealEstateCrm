@@ -2,17 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class Role extends Model
 {
-    protected $fillable = ['name', 'display_name', 'is_system', 'tenant_id'];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_ROLE_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'is_system' => 'boolean',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_ROLE_CASTS'];
     }
 
     public function users()
