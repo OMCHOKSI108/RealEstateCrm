@@ -20,20 +20,26 @@ $artifactsDir = Join-Path $releaseRoot "artifacts"
 
 $excludePatterns = @(
     ".claude",
+    ".agents",
+    ".aws",
+    ".codex",
+    "infrastructure\\.aws",
+    "infrastructure\\.env",
     ".env",
     ".git",
     ".phpunit.result.cache",
     "_release",
-    "node_modules",
-    "phpunit.xml",
-    "public\\storage",
-    "storage\\app\\backups",
-    "storage\\app\\updates",
-    "storage\\framework\\cache\\data",
-    "storage\\framework\\sessions",
-    "storage\\framework\\views",
-    "storage\\installed.lock",
-    "storage\\logs\\laravel.log",
+    "client\node_modules",
+    "server\phpunit.xml",
+    "server\public\\storage",
+    "server\storage\\app\\backups",
+    "server\storage\\app\\updates",
+    "server\storage\\framework\\cache\\data",
+    "server\storage\\framework\\cache\\phpunit",
+    "server\storage\\framework\\sessions",
+    "server\storage\\framework\\views",
+    "server\storage\\installed.lock",
+    "server\storage\\logs\\laravel.log",
     "test-output.txt",
     "tests"
 )
@@ -235,15 +241,15 @@ if ($NotesFile) {
 # ── Pre-flight checks ────────────────────────────────────────────────
 
 Run-Step -Title "Pre-flight validation" -Action {
-    # Verify CHANGELOG.md mentions this version
-    $changelogPath = Join-Path $projectRoot "CHANGELOG.md"
+    # Verify docs/changelog.md mentions this version
+    $changelogPath = Join-Path $projectRoot "docs/changelog.md"
     if (Test-Path $changelogPath) {
         $changelogContent = Get-Content $changelogPath -Raw
         if ($changelogContent -notmatch [regex]::Escape($Version)) {
-            throw "CHANGELOG.md does not mention version $Version. Update the changelog before releasing."
+            throw "docs/changelog.md does not mention version $Version. Update the changelog before releasing."
         }
     } else {
-        Write-Warning "CHANGELOG.md not found - skipping changelog check."
+        Write-Warning "docs/changelog.md not found - skipping changelog check."
     }
 
     # Verify release notes file exists when publishing
@@ -272,8 +278,8 @@ Run-Step -Title "Pre-flight validation" -Action {
 # ── Composer install ──────────────────────────────────────────────────
 
 if (-not $SkipComposerInstall) {
-    Run-Step -Title "Installing root Composer dependencies" -Action {
-        & composer install
+    Run-Step -Title "Installing backend Composer dependencies" -Action {
+        & composer install --working-dir (Join-Path $projectRoot "server")
         if ($LASTEXITCODE -ne 0) {
             throw "Root composer install failed."
         }
@@ -342,14 +348,15 @@ if (-not $SkipBuild) {
         }
 
         $cleanupPaths = @(
-            "phpunit.xml",
-            "storage\app\backups",
-            "storage\app\updates",
-            "storage\framework\cache\data",
-            "storage\framework\sessions",
-            "storage\framework\views",
-            "storage\installed.lock",
-            "storage\logs\laravel.log",
+            "server\phpunit.xml",
+            "server\storage\app\backups",
+            "server\storage\app\updates",
+            "server\storage\framework\cache\data",
+            "server\storage\framework\cache\phpunit",
+            "server\storage\framework\sessions",
+            "server\storage\framework\views",
+            "server\storage\installed.lock",
+            "server\storage\logs\laravel.log",
             "test-output.txt",
             "tests"
         )
@@ -362,11 +369,12 @@ if (-not $SkipBuild) {
         }
 
         $emptyDirectories = @(
-            "storage\app\backups",
-            "storage\app\updates",
-            "storage\framework\cache\data",
-            "storage\framework\sessions",
-            "storage\framework\views"
+            "server\storage\app\backups",
+            "server\storage\app\updates",
+            "server\storage\framework\cache\data",
+            "server\storage\framework\cache\phpunit",
+            "server\storage\framework\sessions",
+            "server\storage\framework\views"
         )
 
         foreach ($relativePath in $emptyDirectories) {
@@ -382,7 +390,7 @@ if (-not $SkipBuild) {
 
 if (-not $SkipReleaseComposerInstall) {
     Run-Step -Title "Installing production Composer dependencies in staged release" -Action {
-        Push-Location $releaseDir
+        Push-Location (Join-Path $releaseDir "server")
         try {
             & composer install --no-dev --optimize-autoloader
             if ($LASTEXITCODE -ne 0) {
@@ -434,7 +442,7 @@ if (-not $SkipZip) {
 
         # Check for files that must NOT be in the package
         # Exact-match files and directory prefixes (trailing /)
-        $forbiddenExact = @('.env', 'phpunit.xml')
+        $forbiddenExact = @('.env', 'server/phpunit.xml')
         $forbiddenDirs = @('.git/', 'tests/')
         $verifyZip2 = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
         try {
@@ -457,10 +465,10 @@ if (-not $SkipZip) {
 
         # Check for files that MUST be in the package
         $requiredFiles = @(
-            'rrrgroupcrm/artisan',
-            'rrrgroupcrm/composer.json',
-            'rrrgroupcrm/public/index.php',
-            'rrrgroupcrm/vendor/autoload.php',
+            'rrrgroupcrm/server/artisan',
+            'rrrgroupcrm/server/composer.json',
+            'rrrgroupcrm/server/public/index.php',
+            'rrrgroupcrm/server/vendor/autoload.php',
             'rrrgroupcrm/VERSION'
         )
 
@@ -582,7 +590,7 @@ if ($Publish) {
 
 # ── Post-build dev dependency check ───────────────────────────────────
 
-$hasDevDeps = Test-Path (Join-Path $releaseDir "vendor\\phpunit")
+$hasDevDeps = Test-Path (Join-Path $releaseDir "server\vendor\\phpunit")
 if ($hasDevDeps -and $Publish) {
     throw "RELEASE BLOCKED: Staged package contains dev Composer dependencies (phpunit found in vendor/). This happens when -SkipReleaseComposerInstall is used with -Publish. Re-run without -SkipReleaseComposerInstall."
 } elseif ($hasDevDeps) {
