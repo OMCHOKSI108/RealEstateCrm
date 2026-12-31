@@ -2,15 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class Permission extends Model
 {
-    protected $fillable = [
-        'key',
-        'group',
-        'display_name',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_PERMISSION_FILLABLE'];
 
     public function roles()
     {
