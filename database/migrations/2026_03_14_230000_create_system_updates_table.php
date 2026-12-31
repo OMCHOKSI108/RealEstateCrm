@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration
 {
     public function up(): void
@@ -19,7 +18,7 @@ return new class extends Migration
             $table->string('stage_path');
             $table->string('env_snapshot_path')->nullable();
             $table->string('backup_filename')->nullable();
-            $table->string('status', 30)->default('prepared');
+            $table->string(\App\Support\Constants::ENUM_STATUS, 30)->default(\App\Support\Constants::ENUM_PREPARED);
             $table->json('warnings')->nullable();
             $table->text('summary')->nullable();
             $table->text('error_message')->nullable();
@@ -27,7 +26,6 @@ return new class extends Migration
             $table->timestamps();
         });
     }
-
     public function down(): void
     {
         Schema::dropIfExists('system_updates');
