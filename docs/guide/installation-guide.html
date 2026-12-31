@@ -242,14 +242,14 @@
 <h3>Build Tools</h3>
 <ul>
 <li><strong>Composer 2.x</strong> -- <a href="https://getcomposer.org">https://getcomposer.org</a> (optional for the standard packaged install, required only if you want to reinstall PHP dependencies or deploy from source)</li>
-<li><strong>Node.js 18+</strong> and <strong>npm</strong> -- <a href="https://nodejs.org">https://nodejs.org</a> (optional, only needed if you plan to modify front-end assets or use the development workflow)</li>
+<li><strong>Node.js 22+</strong> and <strong>npm</strong> -- <a href="https://nodejs.org">https://nodejs.org</a> (optional, only needed if you plan to modify front-end assets or use the development workflow)</li>
 </ul>
 <hr />
 <h2>Method 1: Web Installer (Recommended)</h2>
 <p>The web installer is the easiest way to get RRRGroupCRM running. The packaged release already includes the production <code>vendor/</code> directory, so no Composer or Node.js step is required for a standard install.</p>
 <p>Before you upload the package, decide which deployment mode you are using:</p>
 <ul>
-<li><strong>Recommended:</strong> point the root domain or subdomain document root directly at <code>public/</code>. This is the simplest and preferred deployment path.</li>
+<li><strong>Recommended:</strong> point the root domain or subdomain document root directly at <code>server/public/</code>. This is the simplest and preferred deployment path.</li>
 <li><strong>Supported for advanced users:</strong> keep the package in a folder such as <code>/public_html/demo</code> and expose it at <code>/demo</code>. This may require Apache or Nginx alias/rewrite configuration depending on the hosting environment.</li>
 <li><strong>Shared hosting fallback:</strong> use the included project-root <code>index.php</code> and <code>.htaccess</code> when you cannot change the document root, but the server must still route requests into the Laravel entrypoint correctly.</li>
 </ul>
@@ -261,7 +261,7 @@
 </li>
 <li>
 <p><strong>Choose the correct web-root strategy.</strong></p>
-<p>The recommended production setup is to point your web server's document root to the <code>public/</code> folder inside the project, not the project root.</p>
+<p>The recommended production setup is to point your web server's document root to the <code>server/public/</code> folder inside the project, not the project root.</p>
 <p>If you must install into a subfolder such as <code>/demo</code>, <code>/crm</code>, or <code>/abc</code>, follow the dedicated examples in <a href="#web-server-configuration">Web Server Configuration</a> below. Subfolder installs are supported, but they are an advanced deployment mode and may require server-level configuration. The package includes a project-root <code>index.php</code> and root <code>.htaccess</code> for shared-hosting deployments where the host serves the project root directly.</p>
 </li>
 <li>
@@ -321,15 +321,15 @@ Installation is complete. A link to the login page is displayed.</p>
 <li>create <code>.env</code> from <code>.env.example</code> if needed</li>
 <li>prompt for the app URL, company, admin account, and database credentials</li>
 <li>write those values into <code>.env</code></li>
-<li>apply the standard writable-path permissions for <code>storage/</code>, <code>bootstrap/cache/</code>, and <code>plugins/</code></li>
-<li>run <code>php artisan app:install</code></li>
-<li>run <code>php artisan system:doctor</code> at the end</li>
+<li>apply the standard writable-path permissions for <code>server/storage/</code>, <code>bootstrap/cache/</code>, and <code>plugins/</code></li>
+<li>run <code>php server/artisan app:install</code></li>
+<li>run <code>php server/artisan system:doctor</code> at the end</li>
 </ul>
 <h3>4. Finish the Server Setup</h3>
-<p>After the script completes, point your web root at <code>public/</code>, add the Laravel scheduler cron entry, and start a queue worker for background jobs.</p>
+<p>After the script completes, point your web root at <code>server/public/</code>, add the Laravel scheduler cron entry, and start a queue worker for background jobs.</p>
 <h3>5. Troubleshoot if Needed</h3>
 <p>If the shell installer reports a problem, run:</p>
-<pre><code class="language-bash">php artisan system:doctor --strict
+<pre><code class="language-bash">php server/artisan system:doctor --strict
 </code></pre>
 <p>Then continue with the manual CLI method below if you need to inspect or rerun any step yourself.</p>
 <hr />
@@ -343,15 +343,15 @@ cd rrrgroupcrm
 </code></pre>
 <h3>2. Install PHP Dependencies (Optional)</h3>
 <p>If you are deploying from source or intentionally rebuilding dependencies, run:</p>
-<pre><code class="language-bash">composer install --optimize-autoloader --no-dev
+<pre><code class="language-bash">composer install --working-dir=server --optimize-autoloader --no-dev
 </code></pre>
 <p>The packaged release already includes the runtime dependencies required for both the core installer and optional demo data. Composer is only required when you intentionally rebuild dependencies or deploy from source.</p>
 <h3>3. Configure Environment</h3>
-<p>If you want a guided CLI flow instead of running each step manually, you can stop after editing <code>.env</code> and run <code>php artisan app:install</code>. The remaining manual steps below show what that command automates.</p>
+<p>If you want a guided CLI flow instead of running each step manually, you can stop after editing <code>.env</code> and run <code>php server/artisan app:install</code>. The remaining manual steps below show what that command automates.</p>
 <p>Copy the example environment file and generate an application key:</p>
 <p>Copy the example environment file and generate an application key:</p>
 <pre><code class="language-bash">cp .env.example .env
-php artisan key:generate
+php server/artisan key:generate
 </code></pre>
 <h3>4. Edit the .env File</h3>
 <p>Open <code>.env</code> in a text editor and set your database credentials:</p>
@@ -366,21 +366,21 @@ DB_USERNAME=your_db_user
 DB_PASSWORD=your_db_password
 </code></pre>
 <h3>5. Run Migrations</h3>
-<pre><code class="language-bash">php artisan migrate
+<pre><code class="language-bash">php server/artisan migrate
 </code></pre>
 <h3>6. Seed Required Data</h3>
 <p>Seed the essential roles and permissions:</p>
-<pre><code class="language-bash">php artisan db:seed --class=Database\\Seeders\\BaseSeeder
+<pre><code class="language-bash">php server/artisan db:seed --class=Database\\Seeders\\BaseSeeder
 </code></pre>
 <h3>7. Seed Demo Data (Optional)</h3>
 <p>To load sample data for testing and exploration:</p>
-<pre><code class="language-bash">php artisan db:seed
+<pre><code class="language-bash">php server/artisan db:seed
 </code></pre>
 <h3>8. Create the Storage Symlink</h3>
-<pre><code class="language-bash">php artisan storage:link
+<pre><code class="language-bash">php server/artisan storage:link
 </code></pre>
 <h3>9. Set Directory Permissions</h3>
-<p>The web server must be able to write to the <code>storage/</code> and <code>bootstrap/cache/</code> directories:</p>
+<p>The web server must be able to write to the <code>server/storage/</code> and <code>bootstrap/cache/</code> directories:</p>
 <pre><code class="language-bash">chmod -R 775 storage/
 chmod -R 775 bootstrap/cache/
 chown -R www-data:www-data storage/ bootstrap/cache/
@@ -388,10 +388,10 @@ chown -R www-data:www-data storage/ bootstrap/cache/
 <p>Replace <code>www-data</code> with the user your web server runs as (for example, <code>nginx</code>, <code>apache</code>, or <code>http</code>). On Linux XAMPP installs under <code>/opt/lampp</code>, Apache commonly runs as <code>daemon</code>, so for local testing you can use <code>chmod 666 .env</code> and <code>chmod -R 777 storage bootstrap/cache plugins</code> instead.</p>
 <h3>10. Run a Health Check</h3>
 <p>Use the built-in doctor command to confirm the instance is ready:</p>
-<pre><code class="language-bash">php artisan system:doctor
+<pre><code class="language-bash">php server/artisan system:doctor
 </code></pre>
 <h3>11. Point Your Web Root</h3>
-<p>Configure your web server to serve the <code>public/</code> directory as the document root. See <a href="#web-server-configuration">Web Server Configuration</a> below.</p>
+<p>Configure your web server to serve the <code>server/public/</code> directory as the document root. See <a href="#web-server-configuration">Web Server Configuration</a> below.</p>
 <hr />
 <h2>Method 4: Docker</h2>
 <p>A Docker setup is included for quick local development or containerized deployments.</p>
@@ -443,6 +443,14 @@ chown -R www-data:www-data storage/ bootstrap/cache/
 <pre><code class="language-bash">docker-compose down -v
 </code></pre>
 <hr />
+<h2>Super Admin and Company Branding</h2>
+<p>For a fresh web installation, set these values in the server's configuration or project <code>.env</code> before running the installer:</p>
+<pre><code class="language-dotenv">SUPER_ADMIN_USERNAME=admin@example.com
+SUPER_ADMIN_PASSWORD=
+</code></pre>
+<p>Fill in your own password of at least 12 characters and at most 72 bytes. The username is the email used on the login page. The installer creates the workspace administrator with a hashed password.</p>
+<p>For an installed CRM, set the username to an existing administrator's email and run <code>php server/artisan crm:apply-super-admin-password</code> to apply the password. With Docker, run <code>docker compose -f infrastructure/docker-compose.yml exec backend php artisan crm:apply-super-admin-password</code>. If configuration is cached, clear it first with <code>php server/artisan config:clear</code> in the same environment.</p>
+<p>After signing in, use <strong>Settings → General</strong> to save the company name and upload a PNG logo up to 2 MB. This updates the dashboard branding and the login page on single-company installations. Use <strong>Settings → Team → Add Team Member</strong> to create user accounts with a workspace role. If the uploaded logo is missing, ensure Laravel's public storage link exists by running <code>php server/artisan storage:link</code>.</p>
 <h2>Web Server Configuration</h2>
 <h3>Deployment Modes</h3>
 <p>RRRGroupCRM supports three deployment patterns:</p>
@@ -500,7 +508,7 @@ sudo systemctl restart apache2
     Options -Indexes +FollowSymLinks
 &lt;/Directory&gt;
 </code></pre>
-<p>If you are intentionally serving the full project directory at <code>/demo</code> on shared hosting instead of aliasing <code>public/</code>, upload the package into that folder and let the included root <code>.htaccess</code> and <code>index.php</code> route requests into <code>public/</code>.</p>
+<p>If you are intentionally serving the full project directory at <code>/demo</code> on shared hosting instead of aliasing <code>server/public/</code>, upload the package into that folder and let the included root <code>.htaccess</code> and <code>index.php</code> route requests into <code>server/public/</code>.</p>
 <p>Important notes for subfolder installs:</p>
 <ul>
 <li>Visit the app as <code>https://example.com/demo</code>, not <code>https://example.com/demo/public</code></li>
@@ -518,7 +526,7 @@ sudo systemctl restart apache2
 <li>Complete the installer</li>
 <li>Confirm that login, installer redirects, and assets all load without <code>/public</code> in the URL</li>
 </ol>
-<p>If your host lets you change the document root, prefer pointing it at <code>public/</code> instead.</p>
+<p>If your host lets you change the document root, prefer pointing it at <code>server/public/</code> instead.</p>
 <h3>Nginx Server Block</h3>
 <p>Create or edit a server block configuration file (for example, <code>/etc/nginx/sites-available/rrrgroupcrm</code>):</p>
 <pre><code class="language-nginx">server {
@@ -563,7 +571,7 @@ sudo systemctl restart nginx
 <pre><code class="language-bash">crontab -e
 </code></pre>
 <p>Add the following line:</p>
-<pre><code>* * * * * cd /var/www/rrrgroupcrm &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1
+<pre><code>* * * * * cd /var/www/rrrgroupcrm &amp;&amp; php server/artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1
 </code></pre>
 <p>Replace <code>/var/www/rrrgroupcrm</code> with the actual path to your RRRGroupCRM installation.</p>
 <p>The scheduler handles the following automated tasks:</p>
@@ -576,7 +584,7 @@ sudo systemctl restart nginx
 <h2>Queue Worker Setup</h2>
 <p>RRRGroupCRM uses queues to process jobs in the background (email sending, notifications, data imports, etc.). You need a queue worker running at all times in production.</p>
 <h3>Basic Usage (Development / Testing)</h3>
-<pre><code class="language-bash">php artisan queue:work --tries=3 --timeout=90
+<pre><code class="language-bash">php server/artisan queue:work --tries=3 --timeout=90
 </code></pre>
 <p>This command will keep running and process jobs as they arrive. Press <code>Ctrl+C</code> to stop it.</p>
 <h3>Production Setup with Supervisor</h3>
@@ -700,10 +708,10 @@ MAIL_FROM_NAME=&quot;RRRGroupCRM&quot;
 <hr />
 <h2>Troubleshooting</h2>
 <h3>The installer only works at <code>/public</code></h3>
-<p>Cause: the web server is exposing the Laravel <code>public/</code> directory directly in the URL instead of mapping requests cleanly to the app root or subfolder.</p>
+<p>Cause: the web server is exposing the Laravel <code>server/public/</code> directory directly in the URL instead of mapping requests cleanly to the app root or subfolder.</p>
 <p>Fix:</p>
 <ol>
-<li>Preferred: point the document root to <code>public/</code></li>
+<li>Preferred: point the document root to <code>server/public/</code></li>
 <li>For <code>/demo</code> installs: use an Apache alias or equivalent server config so the public URL stays <code>/demo</code></li>
 <li>For shared hosting: keep the supplied root <code>.htaccess</code> and <code>index.php</code> in the project folder</li>
 </ol>
@@ -758,8 +766,8 @@ DB_PASSWORD=
 <h3>Low-Friction Deployment Path</h3>
 <p>For the least fragile first-run experience, use one of these:</p>
 <ol>
-<li>Point a domain or subdomain directly at <code>public/</code></li>
-<li>Install in a subfolder like <code>/demo</code> with an Apache alias that maps <code>/demo</code> to <code>public/</code></li>
+<li>Point a domain or subdomain directly at <code>server/public/</code></li>
+<li>Install in a subfolder like <code>/demo</code> with an Apache alias that maps <code>/demo</code> to <code>server/public/</code></li>
 <li>If neither is possible, upload into the target folder and keep the included root bootstrap files in place</li>
 </ol>
 <p>Before deploying, smoke test:</p>
@@ -775,7 +783,7 @@ DB_PASSWORD=
 <pre><code class="language-bash">tail -100 storage/logs/laravel.log
 </code></pre>
 </li>
-<li>Verify that <code>storage/</code> and <code>bootstrap/cache/</code> are writable by the web server:
+<li>Verify that <code>server/storage/</code> and <code>bootstrap/cache/</code> are writable by the web server:
 <pre><code class="language-bash">chmod -R 775 storage/ bootstrap/cache/
 chown -R www-data:www-data storage/ bootstrap/cache/
 </code></pre>
@@ -792,18 +800,18 @@ chmod -R 777 storage/ bootstrap/cache/ plugins/
 <h3>500 Internal Server Error</h3>
 <ol>
 <li>Verify the application key is set. If <code>APP_KEY</code> in <code>.env</code> is empty, generate one:
-<pre><code class="language-bash">php artisan key:generate
+<pre><code class="language-bash">php server/artisan key:generate
 </code></pre>
 </li>
 <li>Confirm the database is reachable with the credentials in your <code>.env</code> file:
-<pre><code class="language-bash">php artisan db:monitor
+<pre><code class="language-bash">php server/artisan db:monitor
 </code></pre>
 </li>
 <li>Clear all caches and try again:
-<pre><code class="language-bash">php artisan config:clear
-php artisan cache:clear
-php artisan route:clear
-php artisan view:clear
+<pre><code class="language-bash">php server/artisan config:clear
+php server/artisan cache:clear
+php server/artisan route:clear
+php server/artisan view:clear
 </code></pre>
 </li>
 </ol>
@@ -814,7 +822,7 @@ php artisan view:clear
 </code></pre>
 </li>
 <li>Confirm the queue worker is active:
-<pre><code class="language-bash">php artisan queue:work --tries=3 --timeout=90
+<pre><code class="language-bash">php server/artisan queue:work --tries=3 --timeout=90
 </code></pre>
 </li>
 <li>If using Supervisor, check its status:
@@ -822,7 +830,7 @@ php artisan view:clear
 </code></pre>
 </li>
 <li>Review failed jobs:
-<pre><code class="language-bash">php artisan queue:failed
+<pre><code class="language-bash">php server/artisan queue:failed
 </code></pre>
 </li>
 </ol>
@@ -839,12 +847,12 @@ php artisan view:clear
 <h3>Assets Not Loading (CSS/JS Missing, Broken Images)</h3>
 <ol>
 <li>Create the storage symlink:
-<pre><code class="language-bash">php artisan storage:link
+<pre><code class="language-bash">php server/artisan storage:link
 </code></pre>
 </li>
 <li>Verify that <code>APP_URL</code> in your <code>.env</code> matches the actual URL you are accessing.</li>
 <li>If you intentionally modified the optional Vite/Tailwind starter assets, rebuild them:
-<pre><code class="language-bash">npm run build
+<pre><code class="language-bash">npm run build --prefix client
 </code></pre>
 </li>
 </ol>
@@ -865,16 +873,16 @@ chown -R www-data:www-data storage/ bootstrap/cache/
 <li>Let RRRGroupCRM stage the package and show any warnings</li>
 <li>Click <strong>Snapshot, Backup, and Apply Update</strong></li>
 </ol>
-<p>The updater creates a fresh database backup and a point-in-time recovery snapshot automatically before patching the app, and preserves <code>.env</code>, <code>storage/</code>, <code>public/storage</code>, and <code>plugins/</code>.</p>
+<p>The updater creates a fresh database backup and a point-in-time recovery snapshot automatically before patching the app, and preserves <code>.env</code>, <code>server/storage/</code>, <code>public/storage</code>, and <code>plugins/</code>.</p>
 <p>If you do not have a staging environment, use the built-in updater, confirm the automatic database backup completed successfully, and perform the production upgrade during a low-risk maintenance window. The in-app updater reduces risk, but it does not replace staging validation for production systems.</p>
 <p>Recovery snapshots are intended to return the CRM to the last known-good state if an upgrade fails badly. They should be created as late as possible, ideally immediately before the update starts, so any newer code or data you would lose during a restore is kept to a minimum.</p>
 <p>If you need a restore point outside the updater, administrators can create a manual recovery snapshot in <code>Settings &gt; System</code> before risky maintenance or custom work.</p>
 <p>When you create, apply, or restore a snapshot or update from the UI, keep the page open until the action finishes. RRRGroupCRM now shows a waiting overlay and blocks duplicate submits so users do not accidentally queue the same action multiple times.</p>
 <p>Snapshot restores support both <code>.sql</code> and <code>.sql.gz</code> backups on Windows and Linux. You do not need an external <code>gunzip</code> binary on Windows for restore operations triggered by the product.</p>
-<p>For manual file-replacement upgrades, see <a href="UPGRADE.md">UPGRADE.md</a>.</p>
+<p>For manual file-replacement upgrades, see <a href="upgrade-guide.html">upgrade.md</a>.</p>
 <hr />
 <h2>Demo Credentials</h2>
-<p>If you selected <strong>&quot;Load demo data&quot;</strong> during installation (or ran <code>php artisan db:seed</code>), the following accounts are available:</p>
+<p>If you selected <strong>&quot;Load demo data&quot;</strong> during installation (or ran <code>php server/artisan db:seed</code>), the following accounts are available:</p>
 <table>
 <thead>
 <tr>
