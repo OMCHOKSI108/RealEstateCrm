@@ -10,6 +10,7 @@ class CalendarRealEstateTest extends TestCase
 {
     public function test_calendar_shows_showing_events_in_realestate_mode(): void
     {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-01-31 12:00:00'));
         $this->actingAsAdmin(['business_mode' => 'realestate']);
         $property = $this->createProperty();
 
@@ -36,6 +37,7 @@ class CalendarRealEstateTest extends TestCase
 
     public function test_calendar_shows_open_house_events_in_realestate_mode(): void
     {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-01-31 12:00:00'));
         $this->actingAsAdmin(['business_mode' => 'realestate']);
         $property = $this->createProperty();
 
