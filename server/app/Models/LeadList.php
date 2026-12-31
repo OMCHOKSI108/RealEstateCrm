@@ -3,25 +3,17 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class LeadList extends Model
 {
     protected $table = 'lists';
 
-    protected $fillable = [
-        'tenant_id',
-        'name',
-        'type',
-        'record_count',
-        'imported_at',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_LEADLIST_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'imported_at' => 'datetime',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_LEADLIST_CASTS'];
     }
 
     protected static function booted(): void

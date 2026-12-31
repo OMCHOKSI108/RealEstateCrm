@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class LeadClaim extends Model
 {
@@ -12,18 +12,11 @@ class LeadClaim extends Model
         static::addGlobalScope(new TenantScope);
     }
 
-    protected $fillable = [
-        'tenant_id',
-        'lead_id',
-        'agent_id',
-        'claimed',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_LEADCLAIM_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'claimed' => 'boolean',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_LEADCLAIM_CASTS'];
     }
 
     public function lead()
