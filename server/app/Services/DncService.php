@@ -5,8 +5,7 @@ namespace App\Services;
 use App\Models\DoNotContact;
 use App\Models\Lead;
 use Carbon\Carbon;
-
-class DncService
+class DncService extends \App\Core\BaseService
 {
     /**
      * Check if a lead is on the Do Not Contact list.
@@ -16,50 +15,32 @@ class DncService
         if ($lead->do_not_contact) {
             return true;
         }
-
         if (empty($lead->phone) && empty($lead->email)) {
             return false;
         }
-
-        return DoNotContact::where('tenant_id', $lead->tenant_id)
-            ->where(function ($query) use ($lead) {
-                if ($lead->phone) {
-                    $query->orWhere('phone', $lead->phone);
-                }
-                if ($lead->email) {
-                    $query->orWhere('email', $lead->email);
-                }
-            })
-            ->exists();
+        return DoNotContact::where('tenant_id', $lead->tenant_id)->where(function ($query) use ($lead) {
+            if ($lead->phone) {
+                $query->orWhere('phone', $lead->phone);
+            }
+            if ($lead->email) {
+                $query->orWhere(\App\Support\Constants::ENUM_EMAIL, $lead->email);
+            }
+        })->exists();
     }
-
     /**
      * Determine if a lead can be contacted, with reasoning.
      */
     public function canContact(Lead $lead): array
     {
         if ($this->check($lead)) {
-            return [
-                'allowed' => false,
-                'reason' => 'Lead is on the Do Not Contact list.',
-            ];
+            return ['allowed' => false, 'reason' => 'Lead is on the Do Not Contact list.'];
         }
-
         $timezoneCheck = $this->checkTimezoneRestriction($lead);
-
-        if (! $timezoneCheck['allowed']) {
-            return [
-                'allowed' => false,
-                'reason' => "Outside allowed contact hours. Lead local time is {$timezoneCheck['local_time']}.",
-            ];
+        if (!$timezoneCheck['allowed']) {
+            return ['allowed' => false, 'reason' => "Outside allowed contact hours. Lead local time is {$timezoneCheck['local_time']}."];
         }
-
-        return [
-            'allowed' => true,
-            'reason' => 'Lead is eligible for contact.',
-        ];
+        return ['allowed' => true, 'reason' => 'Lead is eligible for contact.'];
     }
-
     /**
      * Check if the current time in the lead's timezone is within the allowed
      * contact window of 8 AM to 9 PM.
@@ -67,7 +48,6 @@ class DncService
     public function checkTimezoneRestriction(Lead $lead): array
     {
         $timezone = $lead->timezone ?? 'America/New_York';
-
         try {
             $localTime = Carbon::now($timezone);
         } catch (\Throwable $e) {
@@ -77,32 +57,24 @@ class DncService
                 $localTime = Carbon::now($resolved);
             } else {
                 // Unknown timezone — allow contact rather than blocking
-                return ['allowed' => true, 'local_time' => 'unknown'];
+                return ['allowed' => true, 'local_time' => \App\Support\Constants::ENUM_UNKNOWN];
             }
         }
-
         $allowed = $localTime->hour >= 8 && $localTime->hour < 21;
-
-        return [
-            'allowed' => $allowed,
-            'local_time' => $localTime->format('h:i A T'),
-        ];
+        return ['allowed' => $allowed, 'local_time' => $localTime->format('h:i A T')];
     }
-
     /**
      * Attempt to resolve a short timezone name to a full IANA identifier.
      */
     private function resolveTimezone(string $timezone): ?string
     {
         $prefixes = ['America', 'Europe', 'Asia', 'Africa', 'Australia', 'Pacific', 'Atlantic', 'Indian'];
-
         foreach ($prefixes as $prefix) {
             $candidate = "{$prefix}/{$timezone}";
             if (in_array($candidate, timezone_identifiers_list())) {
                 return $candidate;
             }
         }
-
         // Try with underscores for multi-word cities (e.g. "New York" → "America/New_York")
         $underscored = str_replace(' ', '_', $timezone);
         if ($underscored !== $timezone) {
@@ -113,7 +85,6 @@ class DncService
                 }
             }
         }
-
         return null;
     }
 }
