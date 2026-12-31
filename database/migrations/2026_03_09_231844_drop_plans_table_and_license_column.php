@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration
 {
     /**
@@ -12,14 +11,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::dropIfExists('plans');
-
         if (Schema::hasColumn('tenants', 'license')) {
             Schema::table('tenants', function (Blueprint $table) {
                 $table->dropColumn('license');
             });
         }
     }
-
     /**
      * Reverse the migrations.
      */
@@ -32,9 +29,8 @@ return new class extends Migration
             $table->decimal('price', 8, 2)->default(0);
             $table->timestamps();
         });
-
         Schema::table('tenants', function (Blueprint $table) {
-            $table->string('license')->nullable()->after('email');
+            $table->string('license')->nullable()->after(\App\Support\Constants::ENUM_EMAIL);
         });
     }
 };

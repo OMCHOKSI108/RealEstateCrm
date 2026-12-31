@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration
 {
     public function up(): void
@@ -21,16 +20,16 @@ return new class extends Migration
             $table->decimal('lot_size', 10, 2)->nullable();
             $table->integer('year_built')->nullable();
             $table->decimal('distance_miles', 6, 2)->nullable();
-            $table->string('condition', 30)->nullable(); // excellent, good, fair, poor
-            $table->json('adjustments')->nullable(); // {"sqft": -5000, "condition": 10000, "garage": -3000}
+            $table->string(\App\Support\Constants::ENUM_CONDITION, 30)->nullable();
+            // excellent, good, fair, poor
+            $table->json('adjustments')->nullable();
+            // {"sqft": -5000, "condition": 10000, "garage": -3000}
             $table->decimal('adjusted_price', 12, 2)->nullable();
-            $table->text('notes')->nullable();
+            $table->text(\App\Support\Constants::ENUM_NOTES)->nullable();
             $table->timestamps();
-
             $table->index(['tenant_id', 'property_id']);
         });
     }
-
     public function down(): void
     {
         Schema::dropIfExists('comparable_sales');

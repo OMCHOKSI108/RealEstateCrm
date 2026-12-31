@@ -1,0 +1,1 @@
+<script>@include('workflows._partials.edit.showtriggerconfig')@include('workflows._partials.edit.set-step-type')@include('workflows._partials.edit.reorder-in-dom')</script>

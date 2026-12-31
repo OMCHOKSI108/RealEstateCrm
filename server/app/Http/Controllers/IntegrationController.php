@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Integrations\IntegrationManager;
+use App\Models\Integration;
+use Illuminate\Http\Request;
+class IntegrationController extends Controller
+{
+    /**
+     * Update security settings (require 2FA, SSO default).
+     */
+    public function updateSecurity(Request $request)
+    {
+        $request->validate(['require_2fa' => 'present']);
+        $tenant = auth()->user()->tenant;
+        $tenant->update(['require_2fa' => $request->boolean('require_2fa')]);
+        return back()->with('success', __('Security settings updated.'));
+    }
+    /**
+     * Store or update an integration.
+     */
+    public function store(Request $request, IntegrationManager $manager)
+    {
+        $request->validate(['category' => \App\Support\Constants::VALIDATION_RULES['REQUIRED_STRING_IN_2FA_SSO_ca0b3c14'], 'driver' => \App\Support\Constants::VALIDATION_RULES['REQUIRED_STRING_MAX_100_83e3706e'], 'config' => \App\Support\Constants::VALIDATION_RULES['NULLABLE_ARRAY_e31aef79']]);
+        $tenant = auth()->user()->tenant;
+        // Verify the driver is registered
+        if (!$manager->hasDriver($request->category, $request->driver)) {
+            return back()->with('error', __('Unknown integration driver.'));
+        }
+        $driverInstance = $manager->resolveDriver($request->category, $request->driver);
+        Integration::updateOrCreate(['tenant_id' => $tenant->id, 'category' => $request->category, 'driver' => $request->driver], ['name' => $driverInstance->name(), 'config' => $request->config ?? [], 'is_active' => true]);
+        return back()->with('success', __('Integration configured successfully.'));
+    }
+    /**
+     * Toggle an integration on/off.
+     */
+    public function toggle(Integration $integration)
+    {
+        abort_unless($integration->tenant_id === auth()->user()->tenant_id, 403);
+        $integration->update(['is_active' => !$integration->is_active]);
+        return back()->with('success', __('Integration :status.', [\App\Support\Constants::ENUM_STATUS => $integration->is_active ? __(\App\Support\Constants::ENUM_ENABLED) : __(\App\Support\Constants::ENUM_DISABLED)]));
+    }
+    /**
+     * Remove an integration.
+     */
+    public function destroy(Integration $integration)
+    {
+        abort_unless($integration->tenant_id === auth()->user()->tenant_id, 403);
+        $integration->delete();
+        return back()->with('success', __('Integration removed.'));
+    }
+}

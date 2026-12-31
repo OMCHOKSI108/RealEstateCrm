@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Upgrade Guide | RRRGroupCRM</title>
+    <title>Modular deployment upgrade notes | RRRGroupCRM</title>
     <style>
         :root {
             color-scheme: light;
@@ -167,7 +167,20 @@
         </aside>
         <main class="content">
             <article class="article markdown-body">
-                <h1>Upgrade Guide</h1>
+                <h1>Modular deployment upgrade notes</h1>
+<p>This repository uses <code>client/</code>, <code>server/</code> and <code>infrastructure/</code>. Update ZIPs must
+include <code>VERSION</code>, <code>server/artisan</code>, <code>server/bootstrap/app.php</code> and
+<code>server/config/app.php</code>. Flat-layout ZIPs are rejected rather than installed into
+the wrong directories. Build releases using the updated <code>scripts/build-release.ps1</code>.</p>
+<p>The updater preserves the root <code>.env</code>, <code>server/storage/</code>, uploaded assets and
+<code>server/plugins/</code>. Backups and recovery snapshots follow the same module layout.
+Queue workers receive <code>queue:restart</code> after patching/restoring. Docker deployments
+should rebuild their images after ZIP updates so restart/recreation uses the new
+frontend image baseline.</p>
+<p>Read <a href="containers.md">container architecture</a> before changing mounts or deleting
+volumes. The detailed upgrade procedure follows below.</p>
+<hr />
+<h1>Upgrade Guide</h1>
 <p>Use this process for normal upgrades. A full reinstall is not required.</p>
 <h2>Preferred Upgrade Path</h2>
 <p>If you are running v1.0.1 or later, the safest path is now the built-in updater:</p>
@@ -182,7 +195,7 @@
 <ul>
 <li>create a fresh database backup automatically</li>
 <li>create a recovery snapshot immediately before patching begins</li>
-<li>preserve <code>.env</code>, <code>storage/</code>, <code>public/storage</code>, and <code>plugins/</code></li>
+<li>preserve <code>.env</code>, <code>server/storage/</code>, <code>public/storage</code>, and <code>plugins/</code></li>
 <li>place the app into maintenance mode briefly</li>
 <li>patch the application files</li>
 <li>run migrations and cache clears</li>
@@ -205,31 +218,31 @@
 <ul>
 <li>database</li>
 <li><code>.env</code></li>
-<li><code>storage/</code></li>
+<li><code>server/storage/</code></li>
 <li>uploaded files</li>
 <li>custom plugins or local modifications</li>
 </ul>
 <p>If you do not have a staging environment, treat the automatic database backup created by the built-in updater as your minimum safety requirement and perform the production upgrade during a low-risk maintenance window.</p>
 <p>If you use the built-in backup tool, run:</p>
-<pre><code class="language-bash">php artisan backup:run
+<pre><code class="language-bash">php server/artisan backup:run
 </code></pre>
 <h2>Manual Upgrade Steps</h2>
 <ol>
 <li>Download the latest RRRGroupCRM release from the website.</li>
 <li>Put the application into maintenance mode if your deployment process requires it:
-<pre><code class="language-bash">php artisan down
+<pre><code class="language-bash">php server/artisan down
 </code></pre>
 </li>
 <li>Replace the application files with the new release while preserving:
 <ul>
 <li><code>.env</code></li>
-<li><code>storage/</code></li>
+<li><code>server/storage/</code></li>
 <li><code>plugins/</code></li>
 <li>any custom uploads or deployment-specific files</li>
 </ul>
 </li>
 <li>If you are deploying from source or intentionally rebuilding dependencies, run:
-<pre><code class="language-bash">composer install --no-dev --optimize-autoloader
+<pre><code class="language-bash">composer install --working-dir=server --no-dev --optimize-autoloader
 </code></pre>
 </li>
 <li>Run the deployment helper (recommended) or the upgrade commands manually:
@@ -237,14 +250,14 @@
 bash scripts/deploy.sh
 
 # Option B: manual commands
-php artisan migrate --force
-php artisan optimize:clear
-php artisan queue:restart
+php server/artisan migrate --force
+php server/artisan optimize:clear
+php server/artisan queue:restart
 sudo systemctl reload php8.4-fpm   # flush OPcache — adjust for your PHP version
 </code></pre>
 </li>
 <li>Bring the application back online:
-<pre><code class="language-bash">php artisan up
+<pre><code class="language-bash">php server/artisan up
 </code></pre>
 </li>
 <li>Verify login, dashboard, settings, and plugin behavior.</li>
@@ -253,7 +266,7 @@ sudo systemctl reload php8.4-fpm   # flush OPcache — adjust for your PHP versi
 <ul>
 <li>Do not rerun the installer for a normal upgrade.</li>
 <li>Do not overwrite your <code>.env</code> file.</li>
-<li>Do not delete <code>storage/</code> or user uploads.</li>
+<li>Do not delete <code>server/storage/</code> or user uploads.</li>
 <li>The built-in updater is designed to reduce risk by taking a backup and a recovery snapshot before patching and preserving protected runtime paths.</li>
 <li>The built-in updater reduces upgrade risk, but it does not replace staging validation for production environments.</li>
 <li>The packaged release already includes runtime dependencies, so Composer is optional unless you are rebuilding dependencies or deploying from source.</li>
@@ -271,8 +284,8 @@ sudo systemctl reload php8.4-fpm   # flush OPcache — adjust for your PHP versi
 <h3>Upgrading to v1.0.1</h3>
 <p>Security and quality audit release. Includes the new permissions system, performance indexes, and security fixes.</p>
 <ol>
-<li>Run <code>php artisan migrate --force</code> to apply new migrations.</li>
-<li>Run <code>php artisan db:seed --class=Database\\Seeders\\BaseSeeder --force</code> to ensure default roles exist with the <code>is_system</code> flag.</li>
+<li>Run <code>php server/artisan migrate --force</code> to apply new migrations.</li>
+<li>Run <code>php server/artisan db:seed --class=Database\\Seeders\\BaseSeeder --force</code> to ensure default roles exist with the <code>is_system</code> flag.</li>
 <li>Clear caches and restart queue workers.</li>
 </ol>
 <h3>Permissions System</h3>

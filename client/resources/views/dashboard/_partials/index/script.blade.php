@@ -1,0 +1,1 @@
+<script>@include('dashboard._partials.index.loadwidget')@include('dashboard._partials.index.pipeline-value-by-stage')@include('dashboard._partials.index.script-events')</script>

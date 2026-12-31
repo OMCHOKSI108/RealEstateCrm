@@ -1,0 +1,1 @@
+<script>@include('deals._partials.show.renderbriefinglinks')</script>

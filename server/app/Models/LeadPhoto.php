@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Scopes\TenantScope;
+use App\Core\BaseModel as Model;
+use Illuminate\Support\Facades\Storage;
+
+class LeadPhoto extends Model
+{
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_LEADPHOTO_FILLABLE'];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new TenantScope);
+
+        static::creating(function ($photo) {
+            if (empty($photo->tenant_id) && auth()->check()) {
+                $photo->tenant_id = auth()->user()->tenant_id;
+            }
+        });
+    }
+
+    public function lead()
+    {
+        return $this->belongsTo(Lead::class);
+    }
+
+    public function uploader()
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    public function getUrlAttribute(): string
+    {
+        if (str_starts_with((string) $this->path, 'http://') || str_starts_with((string) $this->path, 'https://')) {
+            return $this->path;
+        }
+
+        return asset('storage/' . $this->path);
+    }
+
+    public function getThumbnailUrlAttribute(): string
+    {
+        if ($this->thumbnail_path) {
+            return asset('storage/' . $this->thumbnail_path);
+        }
+        return $this->url;
+    }
+}

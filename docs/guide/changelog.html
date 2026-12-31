@@ -168,93 +168,63 @@
         <main class="content">
             <article class="article markdown-body">
                 <h1>Changelog</h1>
-<h2>1.0.0 - 2026-03-28</h2>
-<p>Initial open-source release.</p>
-<h3>Core</h3>
+<h2>1.1.0 - 2026-08-29</h2>
+<p>First maintenance release. Unblocks new installations, closes a data
+retention gap in team management, and removes the need to reinstall in
+order to change business mode.</p>
+<h3>Fixed</h3>
 <ul>
-<li>Multi-tenant architecture with role-based access and 33 permissions across 9 groups</li>
-<li>Dual business mode (wholesale | realestate) with mode selection during installation</li>
-<li>Web installer with server requirement checks, database setup, and demo data seeding</li>
+<li>Admins can be assigned leads, deals and tasks. On a fresh install the admin
+was the only user but was excluded from every agent list, so the required
+&quot;Assigned Agent&quot; dropdown rendered with no options at all and the first lead
+could never be saved. Lead validation had always accepted the admin; only the
+dropdown query excluded them. (#3)</li>
+<li>The assigned agent dropdown now shows a placeholder option, plus a message
+explaining what to do when nobody is assignable, instead of an empty required
+select that cannot be satisfied.</li>
+<li>Editing a lead keeps its current owner selectable after that user has been
+deactivated, so saving the form no longer silently reassigns the lead.</li>
+<li>Custom roles defined by a tenant are now recognised in agent lists. The team
+invite form already allowed them, but no agent list matched them, so anyone
+holding a custom role was invisible.</li>
+<li>Dashboards, reports, the activity inbox and PDF exports all resolve agents
+the same way, so leads and deals owned by an admin no longer disappear from
+team performance figures.</li>
 </ul>
-<h3>Lead Management</h3>
+<h3>Added</h3>
 <ul>
-<li>Lead management with kanban board, bulk actions, CSV import/export, and stacking detection</li>
-<li>Contact type segmentation (seller, buyer, active client, past client) in real estate mode</li>
-<li>Global keyboard shortcuts, recently viewed tracking, quick-add FAB</li>
-<li>Column sorting, saved filter views, inline status changes</li>
-<li>Lead assignment history with timeline of all changes and claim attempts</li>
-<li>CSV import with preview, saved column mappings, and duplicate handling</li>
+<li>Team members can be deleted, not only deactivated. (#3)
+Deletion asks who inherits the member's records: leads, deals, tasks,
+activities, showings and open houses are reassigned inside the same
+transaction as the delete. Every agent_id foreign key cascades, so removing
+the row without reassigning first would have destroyed that member's entire
+book of business.</li>
+<li>Deleting a member frees their email address for reuse. Addresses are globally
+unique and the users table has no soft deletes, so a deactivated member held
+their address permanently and it could never be recovered through the UI.</li>
+<li>Deleting your own account, or the last remaining admin, is refused.</li>
+<li>Business mode can be changed after installation, under Settings &gt; General.
+Previously the mode was fixed at install time and only a reinstall or a
+direct database edit could change it. (#4)</li>
+<li>The mode switch reports its own blast radius before you commit to it: the
+screen counts how many deals and leads currently hold a stage or status that
+does not exist in the target mode, and requires typing SWITCH to confirm.
+The change is written to the audit log.</li>
 </ul>
-<h3>Deal Pipeline</h3>
+<h3>Changed</h3>
 <ul>
-<li>Deal pipeline with stage tracking, document uploads, and buyer matching</li>
-<li>Real estate pipeline with 11 stages from lead through closing</li>
-<li>Disposition room for managing buyer outreach with status tracking and bulk actions (wholesale mode)</li>
-<li>Inline quick-edit on pipeline cards, stage SLA warnings</li>
+<li>Switching business mode deliberately does not migrate existing records.
+Stages and statuses are stored as raw values and the two modes use different
+vocabularies, so remapping is a judgement call that belongs to the operator.
+Affected records keep working and display their original value until remapped.</li>
 </ul>
-<h3>Buyers &amp; Properties</h3>
+<h3>Documentation</h3>
 <ul>
-<li>Buyer database with criteria matching and automated notifications</li>
-<li>Buyer verification with proof-of-funds upload and automated scoring</li>
-<li>Buyer transaction logging for track record</li>
-<li>Public buyer portal with property showcase, self-registration, and custom branding</li>
-<li>Property management with comparable sales and due diligence tracking</li>
-<li>CMA tool for real estate mode, ARV worksheet for wholesale mode</li>
-</ul>
-<h3>AI Features</h3>
-<ul>
-<li>AI-powered lead scoring, motivation analysis, and auto-qualification</li>
-<li>AI briefings on lead, deal, and buyer pages with cached responses</li>
-<li>AI lead snapshot, deal analysis, stage advice, DNC risk check</li>
-<li>AI email drafting, subject line generator, objection responses, offer strategy</li>
-<li>AI pipeline health dashboard widget</li>
-<li>AI smart routing distribution method</li>
-<li>Scheduled AI pipeline digest, follow-up suggestions, and stale deal alerts</li>
-<li>Support for OpenAI, Claude, Gemini, and Ollama providers</li>
-</ul>
-<h3>Automation</h3>
-<ul>
-<li>Email sequences with automated drip campaigns</li>
-<li>Workflow automation engine with event triggers, step builder, delays, and run logs</li>
-<li>5 pre-built workflow templates for common follow-up sequences (real estate mode)</li>
-<li>Campaign tracker for marketing spend, lead attribution, and ROI</li>
-</ul>
-<h3>Documents &amp; Reporting</h3>
-<ul>
-<li>Document template system with merge fields and deal-based generation</li>
-<li>Listing marketing kit with AI-generated content (real estate mode)</li>
-<li>Investor packet with property overview, ARV summary, and comps (wholesale mode)</li>
-<li>Built-in reporting with PDF export</li>
-<li>Goal tracking with forecasting, progress bars, and AI recommendations</li>
-</ul>
-<h3>Communication &amp; Notifications</h3>
-<ul>
-<li>Activity logging across calls, emails, SMS, voicemail, direct mail, and notes</li>
-<li>Global activity inbox with type, agent, date, and entity filters</li>
-<li>Webhook integrations with HMAC signature verification</li>
-<li>Morning summary, expiring contingencies, and inactive client digests</li>
-<li>Notification delivery preferences (instant email or daily digest)</li>
-</ul>
-<h3>Administration</h3>
-<ul>
-<li>Custom roles and permissions management</li>
-<li>Dashboard customization with per-role tenant defaults</li>
-<li>Multi-language support with built-in translation editor</li>
-<li>Two-factor authentication with enforced 2FA option</li>
-<li>SSO support</li>
-<li>Safe update manager with ZIP upload, staging, and automatic backup</li>
-<li>Manual recovery snapshots with restore capability</li>
-<li>GDPR compliance tools</li>
-<li>S3-compatible cloud storage support</li>
-<li>Automated database backups</li>
-<li>Plugin system with hooks, filters, and extension points</li>
-<li>Dark mode with per-user theme preference</li>
-<li>Do Not Contact list management</li>
-<li>Calendar with iCal feed sync</li>
-<li>Showings and open house management (real estate mode)</li>
-<li>PWA support with service worker and offline fallback</li>
-<li>Error logging and bug report viewer</li>
-<li>API with key authentication and request logging</li>
+<li>README now documents the wholesale and real estate mode split, including
+which modules belong to each mode. Modules hidden by the opposite mode were
+being reported as files missing from the release. (#4)</li>
+<li>README notes that the Disposition Room has no top level navigation entry and
+is opened per deal from the deal detail page.</li>
 </ul>
 
             </article>

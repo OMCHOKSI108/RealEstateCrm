@@ -202,7 +202,7 @@ $plugin->boot();
 | `addDashboardWidget(string $view, int $position)` | Registers a Blade view as a dashboard widget. Lower `$position` values appear first. |
 | `addSettingsTab(string $label, string $view)` | Adds a tab to the Settings page with the given Blade view |
 | `loadRoutes(string $routesFile)` | Loads a routes file under the `web`, `auth`, and `tenant` middleware with prefix `plugin/{slug}` |
-| `registerMigrations(string $path)` | Registers a directory of migration files to run with `php artisan migrate` |
+| `registerMigrations(string $path)` | Registers a directory of migration files to run with `php server/artisan migrate` |
 | `getSlug(): string` | Returns the plugin slug |
 | `getManifest(): array` | Returns the full parsed `plugin.json` |
 | `getBasePath(): string` | Returns the absolute filesystem path to the plugin directory |
@@ -532,7 +532,7 @@ These routes become accessible at `/plugin/my-plugin/reports` and `/plugin/my-pl
 
 ### Migrations
 
-Use `BasePlugin::registerMigrations()` to include migration files. They will be picked up automatically when `php artisan migrate` runs.
+Use `BasePlugin::registerMigrations()` to include migration files. They will be picked up automatically when `php server/artisan migrate` runs.
 
 ```php
 public function boot(): void

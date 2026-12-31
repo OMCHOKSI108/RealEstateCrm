@@ -1,0 +1,112 @@
+importScripts('./js/service-worker/strategies.js');
+/**
+ * RRRGroupCRM Service Worker
+ * Provides offline support and caching for the PWA experience.
+ *
+ * Cache strategies:
+ *   - App shell (CSS, JS, fonts): cache-first
+ *   - API/AJAX calls: network-first with timeout
+ *   - HTML pages: network-first, offline fallback
+ *   - Static assets (images): cache-first
+ *
+ * Bump CACHE_VERSION to invalidate all caches on deploy.
+ */
+
+var CACHE_VERSION = 'v1.0.2-auth-layout';
+var STATIC_CACHE = 'rrrgroupcrm-static-' + CACHE_VERSION;
+var DYNAMIC_CACHE = 'rrrgroupcrm-dynamic-' + CACHE_VERSION;
+
+// Derive base path from service worker location (supports subdirectory installs)
+var BASE_PATH = self.location.pathname.replace(/\/service-worker\.js$/, '') + '/';
+
+// App shell resources to cache on install
+var APP_SHELL = [
+    BASE_PATH + 'offline',
+    'https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css',
+    'https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler-vendors.min.css',
+    'https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js',
+];
+
+// Patterns for static assets (cache-first)
+var STATIC_PATTERNS = [
+    /\.(?:css|js|woff2?|ttf|eot|otf)(\?.*)?$/,
+    /\/img\//,
+    /\/images\//,
+    /\/fonts\//,
+    /cdn\.jsdelivr\.net/,
+    /cdnjs\.cloudflare\.com/,
+];
+
+// Patterns for API/AJAX calls (network-first)
+var API_PATTERNS = [
+    /\/api\//,
+    /\/ai\//,
+    /\/search/,
+    /\/notifications\/recent/,
+    /\/calendar\/events/,
+    /\/dashboard-data/,
+];
+
+/**
+ * Install event: cache the app shell.
+ */
+self.addEventListener('install', function(event) {
+    event.waitUntil(
+        caches.open(STATIC_CACHE).then(function(cache) {
+            return cache.addAll(APP_SHELL).catch(function(error) {
+                // Non-critical: some CDN resources may fail on first install
+                console.log('Service worker: some app shell resources failed to cache', error);
+            });
+        }).then(function() {
+            return self.skipWaiting();
+        })
+    );
+});
+
+/**
+ * Activate event: clean up old caches.
+ */
+self.addEventListener('activate', function(event) {
+    event.waitUntil(
+        caches.keys().then(function(cacheNames) {
+            return Promise.all(
+                cacheNames.filter(function(name) {
+                    return name.startsWith('rrrgroupcrm-') && name !== STATIC_CACHE && name !== DYNAMIC_CACHE;
+                }).map(function(name) {
+                    return caches.delete(name);
+                })
+            );
+        }).then(function() {
+            return self.clients.claim();
+        })
+    );
+});
+
+/**
+ * Fetch event: apply appropriate caching strategy.
+ */
+self.addEventListener('fetch', function(event) {
+    var request = event.request;
+
+    // Only handle GET requests
+    if (request.method !== 'GET') return;
+
+    // Skip chrome-extension and non-http(s) requests
+    if (!request.url.startsWith('http')) return;
+
+    // Determine strategy based on URL patterns
+    if (isStaticAsset(request.url)) {
+        // Cache-first for static assets
+        event.respondWith(cacheFirst(request));
+    } else if (isApiRequest(request.url)) {
+        // Network-first for API calls (no offline fallback for JSON)
+        event.respondWith(networkFirst(request));
+    } else if (request.headers.get('accept') && request.headers.get('accept').includes('text/html')) {
+        // Network-first for HTML pages with offline fallback
+        event.respondWith(networkFirstWithFallback(request));
+    }
+});
+
+/**
+ * Cache-first strategy: try cache, fall back to network.
+ */

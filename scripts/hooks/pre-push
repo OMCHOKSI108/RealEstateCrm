@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# InsulaCRM repository guardrails
+set -eu
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT"
+PREVIOUS="$(dirname -- "$0")/pre-push.before-insulacrm"
+if [ -x "$PREVIOUS" ]; then
+    "$PREVIOUS" "$@"
+fi
+./scripts/sync-db-docs.sh
+./scripts/check-line-limit.sh
+git diff --exit-code HEAD -- docs/database.md

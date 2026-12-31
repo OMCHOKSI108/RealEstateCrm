@@ -1,82 +1,100 @@
-name: Security & Test Suite
-
+name: Modular CRM Verification
 on:
   push:
   pull_request:
-    branches: [ main ]
+
+permissions:
+  contents: read
 
 jobs:
-  security-and-tests:
-    name: Security Audits & Automated Tests
+  guardrails:
+    name: Repo Guardrails & Schema Documentation
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Secret Scanning (Gitleaks)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
-
-      - name: Setup PHP Runtime
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring, pdo, pdo_sqlite, bcmath, intl, zip, gd, curl, xml
+          extensions: mbstring, pdo_sqlite, bcmath, intl, zip, gd, xml
           coverage: none
+      - run: composer install --working-dir=server --prefer-dist --no-progress --no-interaction
+      - run: cp .env.example .env
+      - run: php scripts/validation/root-layout.php
+      - run: ./scripts/check-line-limit.sh
+      - run: ./scripts/sync-db-docs.sh --check
 
-      - name: Cache Composer Dependencies
-        uses: actions/cache@v4
+  frontend-build:
+    name: Frontend Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          path: vendor
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run build
 
-      - name: Install Dependencies
-        run: composer install --prefer-dist --no-progress --no-interaction
+  frontend-tests:
+    name: Frontend Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
 
-      - name: Dependency Security Audit
-        run: composer audit --format=table
+  backend-tests:
+    name: Backend PHPUnit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite, bcmath, intl, zip, gd, curl, xml
+          coverage: none
+      - run: composer install --working-dir=server --prefer-dist --no-progress --no-interaction
+      - run: cp .env.example .env
+      - run: php server/artisan key:generate --force
+      - run: cd server && php artisan test --testsuite=Unit,Feature
+      - name: Dependency audit (existing nonblocking policy)
+        run: composer audit --working-dir=server --format=table
         continue-on-error: true
 
-      - name: Copy .env for testing
-        run: cp .env.example .env || true
-
-      - name: Generate Application Key
-        run: php artisan key:generate --force
-
-      - name: Execute Backend Feature & Unit Tests
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ":memory:"
-          APP_ENV: testing
-          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-        run: php artisan test --testsuite=Unit,Feature --stop-on-failure
-
-  frontend-build-and-tests:
-    name: Frontend Build & Asset Tests
+  docker-build:
+    name: All Service Images & Compose Smoke Test
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js Runtime
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install NPM Dependencies
-        run: npm ci
-
-      - name: Build Frontend Assets (Vite)
-        run: npm run build
-
-      - name: Run Frontend Asset & Manifest Tests
-        run: npm test
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - name: Validate Compose
+        run: docker compose -f infrastructure/docker-compose.yml config --quiet
+      - name: Build every dedicated Dockerfile and compatibility backend target
+        run: |
+          set -eu
+          for dockerfile in infrastructure/Dockerfile infrastructure/Dockerfile.*; do
+            docker build -f "$dockerfile" .
+          done
+      - name: Start healthy stack
+        run: docker compose -f infrastructure/docker-compose.yml up -d --build --wait --wait-timeout 240
+      - name: Verify live app and current frontend assets
+        run: ./scripts/verify-docker.sh
+      - name: Diagnostics on failure
+        if: failure()
+        run: docker compose -f infrastructure/docker-compose.yml logs --tail=100
+      - name: Stop CI containers
+        if: always()
+        run: docker compose -f infrastructure/docker-compose.yml down -v

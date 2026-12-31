@@ -1,0 +1,1 @@
+<script>@include('admin.client-map._partials.index.initmap')@include('admin.client-map._partials.index.renderclusters')@include('admin.client-map._partials.index.resetfilters')</script>

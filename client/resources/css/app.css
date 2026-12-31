@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+@source '../../../server/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Shared CRM component styles are served directly from public/css/crm-theme.css. */
+
+/* Neutralize Tailwind's .collapse (visibility: collapse) which conflicts with Tabler/Bootstrap .collapse & .navbar-collapse */
+.collapse {
+    visibility: visible;
+}

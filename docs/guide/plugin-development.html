@@ -454,7 +454,7 @@ $plugin-&gt;boot();
 </tr>
 <tr>
 <td><code>registerMigrations(string $path)</code></td>
-<td>Registers a directory of migration files to run with <code>php artisan migrate</code></td>
+<td>Registers a directory of migration files to run with <code>php server/artisan migrate</code></td>
 </tr>
 <tr>
 <td><code>getSlug(): string</code></td>
@@ -756,7 +756,7 @@ Route::get('/reports/{id}', [ReportController::class, 'show'])-&gt;name('plugin.
 </code></pre>
 <p>These routes become accessible at <code>/plugin/my-plugin/reports</code> and <code>/plugin/my-plugin/reports/123</code>.</p>
 <h3>Migrations</h3>
-<p>Use <code>BasePlugin::registerMigrations()</code> to include migration files. They will be picked up automatically when <code>php artisan migrate</code> runs.</p>
+<p>Use <code>BasePlugin::registerMigrations()</code> to include migration files. They will be picked up automatically when <code>php server/artisan migrate</code> runs.</p>
 <pre><code class="language-php">public function boot(): void
 {
     $this-&gt;registerMigrations(__DIR__ . '/database/migrations');

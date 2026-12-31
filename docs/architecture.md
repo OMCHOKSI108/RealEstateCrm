@@ -2,6 +2,24 @@
 
 InsulaCRM (RRRGroupCRM) is a self-hosted, multi-tenant Laravel 12 CRM that ships two business modes in a single codebase.
 
+## Module boundaries
+
+Frontend resources and Vite configuration live in `client/`; Laravel lives in
+`server/`. The root environment, `database/`, `shared-constants/` and tests are
+shared explicitly through the application bootstrap and Composer mappings.
+`App\Foundation\Application` preserves Laravel's resource helper behavior with
+views in `client/resources/views/`. `App\Core` provides the common controller,
+service, repository and model contracts. Extracted actions live beside their
+feature under `Concerns/`; article/template data lives under `server/app/Content/`.
+
+Domain enums, ORM key maps, validation rules, query limits and locale dictionaries
+come from `shared-constants/constants.json`. Existing public model constants are
+compatibility aliases. PHP uses `App\Support\Constants`; JavaScript uses the
+single `shared-constants/index.js` module.
+
+See [container architecture](containers.md), [generated schema](database.md), and
+[agent rules](../AGENTS.md) for deployment and guardrails.
+
 ## Business Modes
 
 The workspace mode is selected during installation or under **Settings > General > Business Mode**. Modules belonging to the inactive mode are hidden by middleware (`RequireBusinessMode`), not removed.
@@ -39,7 +57,7 @@ The **Disposition Room** (wholesale mode) is opened per deal from the deal detai
 
 ## Plugin Architecture
 
-Plugins live in `plugins/<slug>/` with a `plugin.json` manifest and `src/Plugin.php` extending `App\Plugins\BasePlugin`. See [plugin-development.md](plugin-development.md) for the full guide.
+Plugins live in `server/plugins/<slug>/` with a `plugin.json` manifest and `src/Plugin.php` extending `App\Plugins\BasePlugin`. See [plugin-development.md](plugin-development.md) for the full guide.
 
 | Hook | Fired When | Payload |
 |---|---|---|
