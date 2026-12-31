@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration
 {
     public function up(): void
@@ -12,12 +11,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('tenant_id')->constrained('tenants')->onDelete('cascade');
             $table->string('name', 50);
-            $table->string('color', 20)->default('blue');
+            $table->string('color', 20)->default(\App\Support\Constants::ENUM_BLUE);
             $table->timestamps();
             $table->unique(['tenant_id', 'name']);
         });
     }
-
     public function down(): void
     {
         Schema::dropIfExists('tags');
