@@ -42,7 +42,7 @@ class CheckInstalled
 
     private function isInstalled(): bool
     {
-        if (! File::exists(base_path('.env'))) {
+        if (! File::exists(app()->environmentFilePath())) {
             return false;
         }
 
