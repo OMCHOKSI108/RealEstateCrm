@@ -6,7 +6,6 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-
 class DemoWorkspaceSeeder extends Seeder
 {
     /**
@@ -19,47 +18,14 @@ class DemoWorkspaceSeeder extends Seeder
     {
         // Seed essential data (roles)
         $this->call(BaseSeeder::class);
-
-        $adminRole = Role::where('name', 'admin')->first();
-
+        $adminRole = Role::where('name', \App\Support\Constants::ENUM_ADMIN)->first();
         // ── Wholesale demo tenant ──────────────────────────
-        $wholesaleTenant = Tenant::create([
-            'name' => 'Apex Wholesale Properties',
-            'slug' => 'apex-wholesale',
-            'email' => 'admin@demo.com',
-            'business_mode' => 'wholesale',
-            'status' => 'active',
-        ]);
-
-        User::withoutGlobalScopes()->create([
-            'tenant_id' => $wholesaleTenant->id,
-            'role_id' => $adminRole->id,
-            'name' => 'Marcus Johnson',
-            'onboarding_completed' => false,
-            'email' => 'admin@demo.com',
-            'password' => bcrypt('password'),
-        ]);
-
+        $wholesaleTenant = Tenant::create(['name' => 'Apex Wholesale Properties', 'slug' => 'apex-wholesale', \App\Support\Constants::ENUM_EMAIL => 'admin@demo.com', 'business_mode' => \App\Support\Constants::ENUM_WHOLESALE, \App\Support\Constants::ENUM_STATUS => \App\Support\Constants::ENUM_ACTIVE]);
+        User::withoutGlobalScopes()->create(['tenant_id' => $wholesaleTenant->id, 'role_id' => $adminRole->id, 'name' => 'Marcus Johnson', 'onboarding_completed' => false, \App\Support\Constants::ENUM_EMAIL => 'admin@demo.com', 'password' => bcrypt('password')]);
         $this->callWith(DemoDataSeeder::class, ['tenantId' => $wholesaleTenant->id]);
-
         // ── Real Estate Agent demo tenant ──────────────────
-        $realestateTenant = Tenant::create([
-            'name' => 'Pinnacle Realty Group',
-            'slug' => 'pinnacle-realty',
-            'email' => 'agent@demo.com',
-            'business_mode' => 'realestate',
-            'status' => 'active',
-        ]);
-
-        User::withoutGlobalScopes()->create([
-            'tenant_id' => $realestateTenant->id,
-            'role_id' => $adminRole->id,
-            'name' => 'Amanda Brooks',
-            'onboarding_completed' => false,
-            'email' => 'agent@demo.com',
-            'password' => bcrypt('password'),
-        ]);
-
+        $realestateTenant = Tenant::create(['name' => 'Pinnacle Realty Group', 'slug' => 'pinnacle-realty', \App\Support\Constants::ENUM_EMAIL => 'agent@demo.com', 'business_mode' => \App\Support\Constants::ENUM_REALESTATE, \App\Support\Constants::ENUM_STATUS => \App\Support\Constants::ENUM_ACTIVE]);
+        User::withoutGlobalScopes()->create(['tenant_id' => $realestateTenant->id, 'role_id' => $adminRole->id, 'name' => 'Amanda Brooks', 'onboarding_completed' => false, \App\Support\Constants::ENUM_EMAIL => 'agent@demo.com', 'password' => bcrypt('password')]);
         $this->callWith(DemoDataSeeder::class, ['tenantId' => $realestateTenant->id]);
     }
 }
