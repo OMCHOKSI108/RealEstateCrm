@@ -19,6 +19,6 @@ class LeadStatusChanged implements ShouldBroadcast
 
     public function broadcastOn(): array
     {
-        return [];
+        return \App\Support\Constants::DATA_MAPS['APP_EVENTS_LEADSTATUSCHANGED_BROADCASTON'];
     }
 }
