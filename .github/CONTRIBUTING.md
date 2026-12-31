@@ -7,12 +7,12 @@ in this codebase.
 ## Getting set up
 
 ```bash
-git clone https://github.com/OMCHOKSI108/RRRGroupCRM.git
-cd RRRGroupCRM
-composer setup
+git clone https://github.com/OMCHOKSI108/RealEstateCrm.git InsulaCRM
+cd InsulaCRM
+composer setup --working-dir=server
 ```
 
-`composer setup` installs dependencies, creates `.env` from `.env.example`,
+`composer setup --working-dir=server` installs dependencies, creates `.env` from `.env.example`,
 generates an application key, runs migrations, and builds front end assets.
 
 If you install by hand instead, **do not skip the `.env` file**. `CheckInstalled`
@@ -23,10 +23,10 @@ responses rather than an obvious configuration error.
 ## Running the tests
 
 ```bash
-composer test          # config:clear, then the full suite
-php artisan test       # the suite on its own
-php artisan test --filter SomeTest
-vendor/bin/pint        # code style
+composer test --working-dir=server          # config:clear, then the full suite
+php server/artisan test       # the suite on its own
+php server/artisan test --filter SomeTest
+server/vendor/bin/pint        # code style
 ```
 
 Tests run against an in memory SQLite database, so they are fast and need no
@@ -96,10 +96,18 @@ Write commit messages that explain **why**, not only what. If the reason is
 subtle, such as a foreign key that cascades or an assumption that only holds in
 one country, put it in the message. Future maintainers read the history.
 
-Add an entry under `## Unreleased` in `CHANGELOG.md` for anything user visible,
+Add an entry under `## Unreleased` in `../docs/changelog.md` for anything user visible,
 grouped under Fixed, Added, Changed or Documentation.
 
 Note that merging and releasing are separate steps here. Work can sit merged on
 `main` for a while before it is tagged, usually so that a recent release has time
-to soak. See `ROADMAP.md` for the release policy, current state, and the known
+to soak. See `../docs/roadmap.md` for the release policy, current state, and the known
 gaps that are already on the list.
+
+## Modular architecture guardrails
+
+Read [AGENTS.md](../AGENTS.md). Keep source and every README.md within 200 lines.
+Regenerate `docs/database.md` with `./scripts/sync-db-docs.sh` after migration changes.
+Install the pre-push checks with `./scripts/setup-hooks.sh`. Frontend builds/tests
+run from `client/`; backend tests run from `server/` against `tests/b_tests/`.
+Never commit the root environment file or generated dependencies.
