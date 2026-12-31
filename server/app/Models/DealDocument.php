@@ -3,19 +3,11 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class DealDocument extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'deal_id',
-        'filename',
-        'original_name',
-        'mime_type',
-        'size',
-        'path',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_DEALDOCUMENT_FILLABLE'];
 
     protected static function booted(): void
     {
