@@ -3,27 +3,16 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 use Illuminate\Support\Facades\Crypt;
 
 class Integration extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'category',
-        'driver',
-        'name',
-        'config',
-        'is_active',
-        'is_default',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_INTEGRATION_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'is_active' => 'boolean',
-            'is_default' => 'boolean',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_INTEGRATION_CASTS'];
     }
 
     protected static function booted(): void
