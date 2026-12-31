@@ -4,29 +4,17 @@ namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class BuyerTransaction extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'tenant_id',
-        'buyer_id',
-        'deal_id',
-        'property_address',
-        'purchase_price',
-        'close_date',
-        'days_to_close',
-        'notes',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_BUYERTRANSACTION_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'purchase_price' => 'decimal:2',
-            'close_date' => 'date',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_BUYERTRANSACTION_CASTS'];
     }
 
     protected static function booted(): void
