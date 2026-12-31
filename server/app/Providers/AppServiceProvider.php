@@ -26,7 +26,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
-
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -36,7 +35,6 @@ class AppServiceProvider extends ServiceProvider
     {
         AliasLoader::getInstance()->alias('Fmt', TenantFormatHelper::class);
     }
-
     /**
      * Bootstrap any application services.
      */
@@ -44,7 +42,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('vendor.pagination.tabler');
         Paginator::defaultSimpleView('vendor.pagination.tabler');
-
         Gate::policy(Lead::class, LeadPolicy::class);
         Gate::policy(Deal::class, DealPolicy::class);
         Gate::policy(Buyer::class, BuyerPolicy::class);
@@ -52,20 +49,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Showing::class, ShowingPolicy::class);
         Gate::policy(OpenHouse::class, OpenHousePolicy::class);
-
-        RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->header('X-API-Key') ?: $request->ip());
+        RateLimiter::for(\App\Support\Constants::ENUM_API, function (Request $request) {
+            return Limit::perMinute(\App\Support\Constants::API_RATE_LIMIT)->by($request->header('X-API-Key') ?: $request->ip());
         });
-
-        Event::listen(
-            \App\Events\DealStageChanged::class,
-            \App\Listeners\SummarizeOnStageChange::class
-        );
-
+        Event::listen(\App\Events\DealStageChanged::class, \App\Listeners\SummarizeOnStageChange::class);
         // Wire workflow triggers into the hook system
         $this->registerWorkflowHooks();
     }
-
     /**
      * Register WorkflowEngine triggers for existing hook actions.
      */
@@ -73,7 +63,6 @@ class AppServiceProvider extends ServiceProvider
     {
         /** @var \App\Services\HookManager $hooks */
         $hooks = app(\App\Services\HookManager::class);
-
         $hooks->addAction('lead.created', function ($lead) {
             try {
                 app(\App\Services\WorkflowEngine::class)->trigger('lead_created', $lead);
@@ -81,29 +70,20 @@ class AppServiceProvider extends ServiceProvider
                 Log::error("Workflow trigger lead_created failed: {$e->getMessage()}");
             }
         }, 99);
-
         $hooks->addAction('lead.status_changed', function ($lead, $oldStatus = null) {
             try {
-                app(\App\Services\WorkflowEngine::class)->trigger('lead_status_changed', $lead, [
-                    'old_status' => $oldStatus,
-                    'new_status' => $lead->status,
-                ]);
+                app(\App\Services\WorkflowEngine::class)->trigger('lead_status_changed', $lead, ['old_status' => $oldStatus, 'new_status' => $lead->status]);
             } catch (\Throwable $e) {
                 Log::error("Workflow trigger lead_status_changed failed: {$e->getMessage()}");
             }
         }, 99);
-
         $hooks->addAction('deal.stage_changed', function ($deal, $oldStage = null) {
             try {
-                app(\App\Services\WorkflowEngine::class)->trigger('deal_stage_changed', $deal, [
-                    'old_stage' => $oldStage,
-                    'new_stage' => $deal->stage,
-                ]);
+                app(\App\Services\WorkflowEngine::class)->trigger(\App\Support\Constants::ENUM_DEAL_STAGE_CHANGED, $deal, ['old_stage' => $oldStage, 'new_stage' => $deal->stage]);
             } catch (\Throwable $e) {
                 Log::error("Workflow trigger deal_stage_changed failed: {$e->getMessage()}");
             }
         }, 99);
-
         $hooks->addAction('activity.logged', function ($activity) {
             try {
                 app(\App\Services\WorkflowEngine::class)->trigger('activity_logged', $activity);
@@ -111,12 +91,9 @@ class AppServiceProvider extends ServiceProvider
                 Log::error("Workflow trigger activity_logged failed: {$e->getMessage()}");
             }
         }, 99);
-
         $hooks->addAction('buyer.notified', function ($buyer, $deal = null) {
             try {
-                app(\App\Services\WorkflowEngine::class)->trigger('new_buyer_match', $buyer, [
-                    'deal_id' => $deal?->id,
-                ]);
+                app(\App\Services\WorkflowEngine::class)->trigger('new_buyer_match', $buyer, ['deal_id' => $deal?->id]);
             } catch (\Throwable $e) {
                 Log::error("Workflow trigger new_buyer_match failed: {$e->getMessage()}");
             }
