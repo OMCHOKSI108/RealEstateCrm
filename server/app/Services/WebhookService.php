@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Jobs\DispatchWebhook;
 use App\Models\Webhook;
 
-class WebhookService
+class WebhookService extends \App\Core\BaseService
 {
     public static function dispatch(string $event, array $payload, int $tenantId): void
     {

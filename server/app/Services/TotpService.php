@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-class TotpService
+class TotpService extends \App\Core\BaseService
 {
     /**
      * Generate a random base32 secret.
