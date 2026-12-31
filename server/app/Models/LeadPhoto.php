@@ -3,23 +3,12 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 use Illuminate\Support\Facades\Storage;
 
 class LeadPhoto extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'lead_id',
-        'uploaded_by',
-        'filename',
-        'original_name',
-        'path',
-        'thumbnail_path',
-        'mime_type',
-        'size',
-        'caption',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_LEADPHOTO_FILLABLE'];
 
     protected static function booted(): void
     {

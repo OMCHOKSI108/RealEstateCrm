@@ -3,21 +3,15 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class LeadSourceCost extends Model
 {
-    protected $fillable = [
-        'tenant_id',
-        'lead_source',
-        'monthly_budget',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_LEADSOURCECOST_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'monthly_budget' => 'decimal:2',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_LEADSOURCECOST_CASTS'];
     }
 
     protected static function booted(): void
