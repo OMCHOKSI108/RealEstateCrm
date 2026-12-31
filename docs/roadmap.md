@@ -11,7 +11,7 @@ alongside any release.
 | `main` | Contains unreleased work destined for 1.2.0 |
 | Unreleased on `main` | WhatsApp quick action for leads |
 
-See `CHANGELOG.md` for the full history and for what is currently sitting
+See `changelog.md` for the full history and for what is currently sitting
 unreleased.
 
 ## Release policy
@@ -109,12 +109,12 @@ follow up if operators actually switch modes in practice.
 ## Testing notes
 
 * The suite is PHPUnit over an in memory SQLite database. Run it with
-  `php artisan test`.
-* A working copy needs `composer install` and a `.env` file before tests will
+  `php server/artisan test`.
+* A working copy needs `composer install --working-dir=server` and a `.env` file before tests will
   pass. `CheckInstalled` treats a missing `.env` as "not installed" and every
   authenticated route then redirects to `/install`, which surfaces as a wall of
   302s rather than an obvious configuration error. Copy `.env.example` and run
-  `php artisan key:generate`.
+  `php server/artisan key:generate`.
 * Coverage is at the controller, model and route level. There is no browser
   based end to end testing, so Blade rendering is verified only by asserting on
   response content.
