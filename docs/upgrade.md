@@ -1,3 +1,21 @@
+# Modular deployment upgrade notes
+
+This repository uses `client/`, `server/` and `infrastructure/`. Update ZIPs must
+include `VERSION`, `server/artisan`, `server/bootstrap/app.php` and
+`server/config/app.php`. Flat-layout ZIPs are rejected rather than installed into
+the wrong directories. Build releases using the updated `scripts/build-release.ps1`.
+
+The updater preserves the root `.env`, `server/storage/`, uploaded assets and
+`server/plugins/`. Backups and recovery snapshots follow the same module layout.
+Queue workers receive `queue:restart` after patching/restoring. Docker deployments
+should rebuild their images after ZIP updates so restart/recreation uses the new
+frontend image baseline.
+
+Read [container architecture](containers.md) before changing mounts or deleting
+volumes. The detailed upgrade procedure follows below.
+
+---
+
 # Upgrade Guide
 
 Use this process for normal upgrades. A full reinstall is not required.
@@ -17,7 +35,7 @@ The product will:
 
 - create a fresh database backup automatically
 - create a recovery snapshot immediately before patching begins
-- preserve `.env`, `storage/`, `public/storage`, and `plugins/`
+- preserve `.env`, `server/storage/`, `public/storage`, and `plugins/`
 - place the app into maintenance mode briefly
 - patch the application files
 - run migrations and cache clears
@@ -45,7 +63,7 @@ Back up the following before replacing any files:
 
 - database
 - `.env`
-- `storage/`
+- `server/storage/`
 - uploaded files
 - custom plugins or local modifications
 
@@ -54,7 +72,7 @@ If you do not have a staging environment, treat the automatic database backup cr
 If you use the built-in backup tool, run:
 
 ```bash
-php artisan backup:run
+php server/artisan backup:run
 ```
 
 ## Manual Upgrade Steps
@@ -62,16 +80,16 @@ php artisan backup:run
 1. Download the latest RRRGroupCRM release from the website.
 2. Put the application into maintenance mode if your deployment process requires it:
    ```bash
-   php artisan down
+   php server/artisan down
    ```
 3. Replace the application files with the new release while preserving:
    - `.env`
-   - `storage/`
+   - `server/storage/`
    - `plugins/`
    - any custom uploads or deployment-specific files
 4. If you are deploying from source or intentionally rebuilding dependencies, run:
    ```bash
-   composer install --no-dev --optimize-autoloader
+   composer install --working-dir=server --no-dev --optimize-autoloader
    ```
 5. Run the deployment helper (recommended) or the upgrade commands manually:
    ```bash
@@ -79,14 +97,14 @@ php artisan backup:run
    bash scripts/deploy.sh
 
    # Option B: manual commands
-   php artisan migrate --force
-   php artisan optimize:clear
-   php artisan queue:restart
+   php server/artisan migrate --force
+   php server/artisan optimize:clear
+   php server/artisan queue:restart
    sudo systemctl reload php8.4-fpm   # flush OPcache — adjust for your PHP version
    ```
 6. Bring the application back online:
    ```bash
-   php artisan up
+   php server/artisan up
    ```
 7. Verify login, dashboard, settings, and plugin behavior.
 
@@ -94,7 +112,7 @@ php artisan backup:run
 
 - Do not rerun the installer for a normal upgrade.
 - Do not overwrite your `.env` file.
-- Do not delete `storage/` or user uploads.
+- Do not delete `server/storage/` or user uploads.
 - The built-in updater is designed to reduce risk by taking a backup and a recovery snapshot before patching and preserving protected runtime paths.
 - The built-in updater reduces upgrade risk, but it does not replace staging validation for production environments.
 - The packaged release already includes runtime dependencies, so Composer is optional unless you are rebuilding dependencies or deploying from source.
@@ -114,8 +132,8 @@ php artisan backup:run
 
 Security and quality audit release. Includes the new permissions system, performance indexes, and security fixes.
 
-1. Run `php artisan migrate --force` to apply new migrations.
-2. Run `php artisan db:seed --class=Database\\Seeders\\BaseSeeder --force` to ensure default roles exist with the `is_system` flag.
+1. Run `php server/artisan migrate --force` to apply new migrations.
+2. Run `php server/artisan db:seed --class=Database\\Seeders\\BaseSeeder --force` to ensure default roles exist with the `is_system` flag.
 3. Clear caches and restart queue workers.
 
 ### Permissions System
