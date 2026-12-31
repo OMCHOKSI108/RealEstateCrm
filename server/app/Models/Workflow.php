@@ -4,31 +4,17 @@ namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class Workflow extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'tenant_id',
-        'name',
-        'description',
-        'trigger_type',
-        'trigger_config',
-        'is_active',
-        'last_run_at',
-        'run_count',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_WORKFLOW_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'trigger_config' => 'array',
-            'is_active' => 'boolean',
-            'last_run_at' => 'datetime',
-            'run_count' => 'integer',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_WORKFLOW_CASTS'];
     }
 
     protected static function booted(): void
