@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Contracts\Integrations\SmsProviderInterface;
 use App\Integrations\IntegrationManager;
 
-class SmsService
+class SmsService extends \App\Core\BaseService
 {
     public function send(string $to, string $message): bool
     {

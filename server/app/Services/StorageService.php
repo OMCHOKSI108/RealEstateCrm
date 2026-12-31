@@ -4,8 +4,7 @@ namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-
-class StorageService
+class StorageService extends \App\Core\BaseService
 {
     /**
      * Get the storage disk for the current tenant.
@@ -13,32 +12,23 @@ class StorageService
     public function disk(): \Illuminate\Contracts\Filesystem\Filesystem
     {
         $diskName = $this->getDiskName();
-
         // If S3, configure the disk dynamically from tenant settings
-        if ($diskName === 's3') {
+        if ($diskName === \App\Support\Constants::ENUM_S3) {
             $this->configureTenantS3();
         }
-
         return Storage::disk($diskName);
     }
-
     /**
      * Store a file using the tenant's configured storage disk.
      */
     public function store(UploadedFile $file, string $directory, string $visibility = 'private'): string
     {
         $disk = $this->getDiskName();
-
-        if ($disk === 's3') {
+        if ($disk === \App\Support\Constants::ENUM_S3) {
             $this->configureTenantS3();
         }
-
-        return $file->store($directory, [
-            'disk' => $disk,
-            'visibility' => $visibility,
-        ]);
+        return $file->store($directory, ['disk' => $disk, 'visibility' => $visibility]);
     }
-
     /**
      * Get file URL from the tenant's storage disk.
      */
@@ -46,7 +36,6 @@ class StorageService
     {
         return $this->disk()->url($path);
     }
-
     /**
      * Delete a file from the tenant's storage disk.
      */
@@ -54,22 +43,17 @@ class StorageService
     {
         return $this->disk()->delete($path);
     }
-
     protected function getDiskName(): string
     {
         $user = auth()->user();
-
         if ($user && $user->tenant) {
-            $disk = $user->tenant->storage_disk ?? 'local';
-
-            if (in_array($disk, ['local', 'public', 's3'])) {
+            $disk = $user->tenant->storage_disk ?? \App\Support\Constants::ENUM_LOCAL;
+            if (in_array($disk, [\App\Support\Constants::ENUM_LOCAL, 'public', \App\Support\Constants::ENUM_S3])) {
                 return $disk;
             }
         }
-
-        return config('filesystems.default', 'local');
+        return config('filesystems.default', \App\Support\Constants::ENUM_LOCAL);
     }
-
     /**
      * Configure the S3 disk at runtime using tenant-stored credentials.
      */
@@ -79,9 +63,7 @@ class StorageService
         if (!$user || !$user->tenant) {
             return;
         }
-
         $options = $user->tenant->custom_options ?? [];
-
         if (!empty($options['s3_key']) && !empty($options['s3_bucket'])) {
             $secret = '';
             if (!empty($options['s3_secret'])) {
@@ -91,14 +73,7 @@ class StorageService
                     $secret = $options['s3_secret'];
                 }
             }
-
-            config([
-                'filesystems.disks.s3.key' => $options['s3_key'],
-                'filesystems.disks.s3.secret' => $secret,
-                'filesystems.disks.s3.region' => $options['s3_region'] ?? 'us-east-1',
-                'filesystems.disks.s3.bucket' => $options['s3_bucket'],
-                'filesystems.disks.s3.url' => $options['s3_url'] ?? null,
-            ]);
+            config(['filesystems.disks.s3.key' => $options['s3_key'], 'filesystems.disks.s3.secret' => $secret, 'filesystems.disks.s3.region' => $options['s3_region'] ?? 'us-east-1', 'filesystems.disks.s3.bucket' => $options['s3_bucket'], 'filesystems.disks.s3.url' => $options['s3_url'] ?? null]);
         }
     }
 }
