@@ -10,7 +10,7 @@ if ! command -v php >/dev/null 2>&1; then
   exit 1
 fi
 
-if [[ ! -f artisan ]]; then
+if [[ ! -f server/artisan ]]; then
   echo "Run this script from an extracted RRRGroupCRM release."
   exit 1
 fi
@@ -29,7 +29,7 @@ if [[ ! -f .env ]]; then
   fi
 fi
 
-mkdir -p storage bootstrap/cache plugins
+mkdir -p server/storage server/bootstrap/cache server/plugins
 
 prompt() {
   local label="$1"
@@ -98,13 +98,13 @@ file_put_contents($envPath, $env);
 PHP
 
 chmod 664 .env || true
-chmod -R 775 storage bootstrap/cache plugins || true
+chmod -R 775 server/storage server/bootstrap/cache server/plugins || true
 
 if getent group www-data >/dev/null 2>&1; then
-  chgrp -R www-data storage bootstrap/cache plugins .env 2>/dev/null || true
+  chgrp -R www-data server/storage server/bootstrap/cache server/plugins .env 2>/dev/null || true
 fi
 
-php artisan app:install \
+php server/artisan app:install \
   --app-name="$APP_NAME" \
   --app-url="$APP_URL" \
   --company-name="$COMPANY_NAME" \
@@ -120,11 +120,11 @@ php artisan app:install \
 
 echo
 echo "Running a post-install health check..."
-php artisan system:doctor || true
+php server/artisan system:doctor || true
 echo
 echo "RRRGroupCRM installation completed."
 echo "Next steps:"
-echo "  1. Point your web root at the public/ directory."
+echo "  1. Point your web root at the server/public/ directory."
 echo "  2. Add the Laravel scheduler cron entry."
 echo "  3. Start a queue worker for background jobs."
 echo "  4. Sign in at your configured URL."
