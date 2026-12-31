@@ -3,33 +3,15 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class OpenHouse extends Model
 {
-    public const STATUSES = [
-        'scheduled' => 'Scheduled',
-        'active'    => 'Active',
-        'completed' => 'Completed',
-        'cancelled' => 'Cancelled',
-    ];
+    public const STATUSES = \App\Support\Constants::OPEN_HOUSE_STATUSES;
 
-    protected $fillable = [
-        'tenant_id',
-        'property_id',
-        'agent_id',
-        'event_date',
-        'start_time',
-        'end_time',
-        'status',
-        'description',
-        'notes',
-        'attendee_count',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_OPENHOUSE_FILLABLE'];
 
-    protected $casts = [
-        'event_date' => 'date',
-    ];
+    protected $casts = \App\Support\Constants::DATA_MAPS['APP_MODELS_OPENHOUSE_CASTS'];
 
     protected static function booted(): void
     {
