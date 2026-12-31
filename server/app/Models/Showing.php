@@ -3,44 +3,17 @@
 namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class Showing extends Model
 {
-    public const STATUSES = [
-        'scheduled' => 'Scheduled',
-        'completed' => 'Completed',
-        'cancelled' => 'Cancelled',
-        'no_show'   => 'No Show',
-    ];
+    public const STATUSES = \App\Support\Constants::SHOWING_STATUSES;
 
-    public const OUTCOMES = [
-        'interested'            => 'Interested',
-        'not_interested'        => 'Not Interested',
-        'made_offer'            => 'Made Offer',
-        'needs_second_showing'  => 'Needs Second Showing',
-    ];
+    public const OUTCOMES = \App\Support\Constants::SHOWING_OUTCOMES;
 
-    protected $fillable = [
-        'tenant_id',
-        'deal_id',
-        'property_id',
-        'lead_id',
-        'agent_id',
-        'showing_date',
-        'showing_time',
-        'duration_minutes',
-        'status',
-        'feedback',
-        'outcome',
-        'listing_agent_name',
-        'listing_agent_phone',
-        'notes',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_SHOWING_FILLABLE'];
 
-    protected $casts = [
-        'showing_date' => 'date',
-    ];
+    protected $casts = \App\Support\Constants::DATA_MAPS['APP_MODELS_SHOWING_CASTS'];
 
     protected static function booted(): void
     {
