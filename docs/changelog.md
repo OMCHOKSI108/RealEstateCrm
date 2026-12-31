@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Modular repository architecture
+
+- Split frontend, Laravel and infrastructure into client/, server/ and infrastructure/.
+- Added shared domain constants, core base classes and a 200-line source guardrail.
+- Split large actions, services, templates, migrations and test classes into focused modules.
+- Added deterministic database documentation, pre-push tooling and modular CI jobs.
+- Added dedicated Dockerfiles, health dependencies and a startup publisher that replaces stale frontend bundles.
+
+
 ### Added
 
 - WhatsApp quick action on the lead detail page, next to Call Lead. Opens a
@@ -24,9 +33,9 @@
 
 ### Documentation
 
-- Added `ROADMAP.md` recording the current state, the release policy, work that
+- Added `roadmap.md` recording the current state, the release policy, work that
   is deferred by decision, and known gaps that are not yet tracked as issues.
-- Added `CONTRIBUTING.md` covering setup, the test commands, and the domain
+- Added `../.github/CONTRIBUTING.md` covering setup, the test commands, and the domain
   rules that changes most often trip over: do not assume a country, respect the
   business mode, scope queries by tenant, honour Do Not Contact, and check
   cascading foreign keys before deleting.
