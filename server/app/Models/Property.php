@@ -5,60 +5,17 @@ namespace App\Models;
 use App\Models\Scopes\TenantScope;
 use App\Services\AddressNormalizationService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class Property extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'tenant_id',
-        'lead_id',
-        'address',
-        'city',
-        'state',
-        'zip_code',
-        'latitude',
-        'longitude',
-        'property_type',
-        'bedrooms',
-        'bathrooms',
-        'square_footage',
-        'year_built',
-        'lot_size',
-        'estimated_value',
-        'repair_estimate',
-        'after_repair_value',
-        'asking_price',
-        'our_offer',
-        'maximum_allowable_offer',
-        'condition',
-        'distress_markers',
-        'list_price',
-        'listing_status',
-        'listed_at',
-        'sold_at',
-        'sold_price',
-        'notes',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_PROPERTY_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'latitude' => 'float',
-            'longitude' => 'float',
-            'estimated_value' => 'decimal:2',
-            'repair_estimate' => 'decimal:2',
-            'after_repair_value' => 'decimal:2',
-            'asking_price' => 'decimal:2',
-            'our_offer' => 'decimal:2',
-            'maximum_allowable_offer' => 'decimal:2',
-            'distress_markers' => 'array',
-            'list_price' => 'decimal:2',
-            'sold_price' => 'decimal:2',
-            'listed_at' => 'date',
-            'sold_at' => 'date',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_PROPERTY_CASTS'];
     }
 
     protected static function booted(): void
