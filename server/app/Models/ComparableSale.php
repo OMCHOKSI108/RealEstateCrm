@@ -4,41 +4,17 @@ namespace App\Models;
 
 use App\Models\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\BaseModel as Model;
 
 class ComparableSale extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'tenant_id',
-        'property_id',
-        'address',
-        'sale_price',
-        'sale_date',
-        'sqft',
-        'beds',
-        'baths',
-        'lot_size',
-        'year_built',
-        'distance_miles',
-        'condition',
-        'adjustments',
-        'adjusted_price',
-        'notes',
-    ];
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_COMPARABLESALE_FILLABLE'];
 
     protected function casts(): array
     {
-        return [
-            'sale_price' => 'decimal:2',
-            'sale_date' => 'date',
-            'adjustments' => 'array',
-            'adjusted_price' => 'decimal:2',
-            'baths' => 'decimal:1',
-            'lot_size' => 'decimal:2',
-            'distance_miles' => 'decimal:2',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_COMPARABLESALE_CASTS'];
     }
 
     protected static function booted(): void
