@@ -1,0 +1,1 @@
+<script>@include('documents.templates._partials.create.insertatcursor')@include('documents.templates._partials.create.type')</script>
