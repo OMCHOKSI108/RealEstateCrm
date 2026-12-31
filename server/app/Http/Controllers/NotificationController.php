@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
 class NotificationController extends Controller
 {
     /**
@@ -11,79 +10,46 @@ class NotificationController extends Controller
      */
     public function recent()
     {
-        $notifications = auth()->user()
-            ->notifications()
-            ->take(10)
-            ->get()
-            ->map(fn ($n) => [
-                'id' => $n->id,
-                'data' => $n->data,
-                'read' => $n->read_at !== null,
-                'time' => $n->created_at->diffForHumans(),
-                'created_at' => $n->created_at->toIso8601String(),
-            ]);
-
+        $notifications = auth()->user()->notifications()->take(\App\Support\Constants::QUERY_LIMITS['TAKE_10'])->get()->map(fn($n) => ['id' => $n->id, 'data' => $n->data, 'read' => $n->read_at !== null, 'time' => $n->created_at->diffForHumans(), 'created_at' => $n->created_at->toIso8601String()]);
         $unreadCount = auth()->user()->unreadNotifications()->count();
-
-        return response()->json([
-            'notifications' => $notifications,
-            'unread_count' => $unreadCount,
-        ]);
+        return response()->json(['notifications' => $notifications, 'unread_count' => $unreadCount]);
     }
-
     /**
      * Full notifications page.
      */
     public function index(Request $request)
     {
         $query = auth()->user()->notifications();
-
         $filter = $request->input('filter', 'all');
-
         if ($filter === 'unread') {
             $query = auth()->user()->unreadNotifications();
-        } elseif (in_array($filter, ['leads', 'deals', 'tasks', 'team'])) {
-            $typeMap = [
-                'leads' => ['App\\Notifications\\LeadAssigned', 'App\\Notifications\\BuyerMatchFound'],
-                'deals' => ['App\\Notifications\\DealStageChanged', 'App\\Notifications\\DueDiligenceWarning'],
-                'tasks' => ['App\\Notifications\\SequenceStepEmail'],
-                'team'  => ['App\\Notifications\\TeamMemberInvited'],
-            ];
+        } elseif (in_array($filter, [\App\Support\Constants::ENUM_LEADS, \App\Support\Constants::ENUM_DEALS, 'tasks', 'team'])) {
+            $typeMap = [\App\Support\Constants::ENUM_LEADS => ['App\Notifications\LeadAssigned', 'App\Notifications\BuyerMatchFound'], \App\Support\Constants::ENUM_DEALS => ['App\Notifications\DealStageChanged', 'App\Notifications\DueDiligenceWarning'], 'tasks' => ['App\Notifications\SequenceStepEmail'], 'team' => ['App\Notifications\TeamMemberInvited']];
             if (isset($typeMap[$filter])) {
-                $query->whereIn('type', $typeMap[$filter]);
+                $query->whereIn(\App\Support\Constants::ENUM_TYPE, $typeMap[$filter]);
             }
         }
-
-        $notifications = $query->paginate(25);
+        $notifications = $query->paginate(\App\Support\Constants::QUERY_LIMITS['PAGINATE_25']);
         $unreadCount = auth()->user()->unreadNotifications()->count();
-
         return view('notifications.index', compact('notifications', 'filter', 'unreadCount'));
     }
-
     /**
      * Mark a single notification as read (AJAX).
      */
     public function markAsRead(string $id)
     {
-        $notification = auth()->user()
-            ->notifications()
-            ->where('id', $id)
-            ->first();
-
+        $notification = auth()->user()->notifications()->where('id', $id)->first();
         if ($notification) {
             $notification->markAsRead();
         }
-
         return response()->json(['success' => true]);
     }
-
     /**
      * Mark all notifications as read (AJAX).
      */
     public function markAllAsRead()
     {
         auth()->user()->unreadNotifications->markAsRead();
-
         return response()->json(['success' => true]);
     }
 }
