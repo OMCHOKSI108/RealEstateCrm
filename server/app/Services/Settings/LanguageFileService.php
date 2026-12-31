@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 use RuntimeException;
 
-class LanguageFileService
+class LanguageFileService extends \App\Core\BaseService
 {
     public function list(): array
     {
