@@ -3,77 +3,39 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Core\BaseModel;
 use Illuminate\Notifications\Notifiable;
-
-class User extends Authenticatable
+class User extends BaseModel implements \Illuminate\Contracts\Auth\Authenticatable, \Illuminate\Contracts\Auth\Access\Authorizable, \Illuminate\Contracts\Auth\CanResetPassword
 {
+    use \Illuminate\Auth\Authenticatable;
+    use \Illuminate\Foundation\Auth\Access\Authorizable;
+    use \Illuminate\Auth\Passwords\CanResetPassword;
+    use \Illuminate\Auth\MustVerifyEmail;
     use HasFactory, Notifiable;
-
-    protected $fillable = [
-        'tenant_id',
-        'role_id',
-        'name',
-        'avatar_path',
-        'email',
-        'password',
-        'is_active',
-        'two_factor_secret',
-        'two_factor_recovery_codes',
-        'two_factor_enabled',
-        'two_factor_provider',
-        'onboarding_completed',
-        'theme',
-        'calendar_feed_token',
-        'email_from_name',
-        'email_reply_to',
-        'email_mode',
-        'dashboard_widgets',
-        'notification_delivery',
-    ];
-
-    protected $hidden = [
-        'password',
-        'remember_token',
-        'two_factor_secret',
-        'two_factor_recovery_codes',
-        'calendar_feed_token',
-    ];
-
+    protected $fillable = \App\Support\Constants::DATA_MAPS['APP_MODELS_USER_FILLABLE'];
+    protected $hidden = \App\Support\Constants::DATA_MAPS['APP_MODELS_USER_HIDDEN'];
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_active' => 'boolean',
-            'two_factor_enabled' => 'boolean',
-            'onboarding_completed' => 'boolean',
-            'dashboard_widgets' => 'array',
-        ];
+        return \App\Support\Constants::DATA_MAPS['APP_MODELS_USER_CASTS'];
     }
-
     protected static function booted(): void
     {
         // TenantScope is not applied to User because the auth guard must load
         // the user before any scope can resolve auth()->user(), which would
         // cause infinite recursion and memory exhaustion.
     }
-
     public function tenant()
     {
         return $this->belongsTo(Tenant::class);
     }
-
     public function role()
     {
         return $this->belongsTo(Role::class);
     }
-
     public function hasRole(string $roleName): bool
     {
         return $this->role?->name === $roleName;
     }
-
     /**
      * Users who may be assigned ownership of a tenant's leads, deals and tasks.
      *
@@ -85,74 +47,56 @@ class User extends Authenticatable
     public function scopeAssignable($query, Tenant $tenant)
     {
         $roleNames = \App\Services\BusinessModeService::getAssignableRoleNames($tenant);
-
         $roleIds = Role::where(function ($q) use ($tenant, $roleNames) {
             $q->where(function ($q2) use ($roleNames) {
                 $q2->where('is_system', true)->whereIn('name', $roleNames);
             })->orWhere('tenant_id', $tenant->id);
         })->pluck('id');
-
         return $query->where('tenant_id', $tenant->id)->whereIn('role_id', $roleIds);
     }
-
     /**
      * Check if user has a specific permission via their role.
      */
     public function hasPermission(string $key): bool
     {
         // Admin system role always has all permissions
-        if ($this->role && $this->role->is_system && $this->role->name === 'admin') {
+        if ($this->role && $this->role->is_system && $this->role->name === \App\Support\Constants::ENUM_ADMIN) {
             return true;
         }
-
         return $this->role && $this->role->hasPermission($key);
     }
-
     public function needsWorkspaceSetup(): bool
     {
-        return $this->isAdmin() && (
-            ! $this->onboarding_completed
-            || ($this->tenant?->hasDemoWorkspaceData()
-                && ! ($this->tenant->custom_options['workspace_setup_completed'] ?? false))
-        );
+        return $this->isAdmin() && (!$this->onboarding_completed || $this->tenant?->hasDemoWorkspaceData() && !($this->tenant->custom_options['workspace_setup_completed'] ?? false));
     }
-
     public function isAdmin(): bool
     {
-        return $this->hasRole('admin');
+        return $this->hasRole(\App\Support\Constants::ENUM_ADMIN);
     }
-
     public function isAgent(): bool
     {
-        return $this->hasRole('agent') || $this->isAcquisitionAgent()
-            || $this->isListingAgent() || $this->isBuyersAgent();
+        return $this->hasRole(\App\Support\Constants::ENUM_AGENT) || $this->isAcquisitionAgent() || $this->isListingAgent() || $this->isBuyersAgent();
     }
-
     public function isAcquisitionAgent(): bool
     {
-        return $this->hasRole('acquisition_agent');
+        return $this->hasRole(\App\Support\Constants::ENUM_ACQUISITION_AGENT);
     }
-
     public function isDispositionAgent(): bool
     {
-        return $this->hasRole('disposition_agent');
+        return $this->hasRole(\App\Support\Constants::ENUM_DISPOSITION_AGENT);
     }
-
     public function isFieldScout(): bool
     {
-        return $this->hasRole('field_scout');
+        return $this->hasRole(\App\Support\Constants::ENUM_FIELD_SCOUT);
     }
-
     public function isListingAgent(): bool
     {
-        return $this->hasRole('listing_agent');
+        return $this->hasRole(\App\Support\Constants::ENUM_LISTING_AGENT);
     }
-
     public function isBuyersAgent(): bool
     {
-        return $this->hasRole('buyers_agent');
+        return $this->hasRole(\App\Support\Constants::ENUM_BUYERS_AGENT);
     }
-
     /**
      * Check if user can access lead management.
      */
@@ -160,7 +104,6 @@ class User extends Authenticatable
     {
         return $this->isAdmin() || $this->isAgent() || $this->isAcquisitionAgent() || $this->isListingAgent();
     }
-
     /**
      * Check if user can access buyer/client database.
      */
