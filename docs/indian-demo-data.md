@@ -5,9 +5,9 @@ This is an explicit, separate demo installation named **Bharat Realty**. Default
 ## Install
 
 ```bash
-docker compose exec app php artisan migrate --force
-docker compose exec app php artisan db:seed --class=IndianCrmDemoSeeder --force
-docker compose exec app php artisan storage:link
+docker compose -f infrastructure/docker-compose.yml exec backend php artisan migrate --force
+docker compose -f infrastructure/docker-compose.yml exec backend php artisan db:seed --class=IndianCrmDemoSeeder --force
+docker compose -f infrastructure/docker-compose.yml exec backend php artisan storage:link
 ```
 
 Re-running the seeder leaves a previously created demo unchanged. If its slug or administrator email belongs to another workspace, the seeder refuses to overwrite it. All database inserts run inside a transaction. Files under `storage/app/public/demo/india/avatars` are reproducible sample assets.
@@ -39,7 +39,7 @@ All people and histories are fictional. Client images are locally generated illu
 ## Verification
 
 ```bash
-docker compose exec app php artisan test --filter=IndianCrmDemoSeederTest
+docker compose -f infrastructure/docker-compose.yml exec backend php artisan test --filter=IndianCrmDemoSeederTest
 ```
 
 The regression checks cover exact record counts, ownership isolation, preserved existing users, repeat-run behavior, admin password hashing, avatar files, populated contact fields, date ordering, commission arithmetic and Indian currency grouping.
