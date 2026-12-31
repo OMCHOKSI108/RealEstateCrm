@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Models\Buyer;
 use App\Models\BuyerTransaction;
 
-class BuyerScoreService
+class BuyerScoreService extends \App\Core\BaseService
 {
     /**
      * Calculate a 0-100 buyer reliability score.
